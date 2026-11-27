@@ -165,18 +165,21 @@ body {
   position: absolute;
   margin-left: -165px;
   z-index: 99 ;
+  pointer-events: none;
 }
 .m-gen1 {
   height: 57.7px;
   position: relative;
   top: -119.3px;
   left: 54.5px;
+  pointer-events: none;
 }
 .m-gen2 {
   height: 57.7px;
   position: relative;
   top: -119.3px;
   left: 43px;
+  pointer-events: none;
 }
 .m-selected {
   height: 140px;
