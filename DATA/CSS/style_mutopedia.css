@@ -23,7 +23,7 @@ body {
   sposition: absolute;
   stransform-origin: top left;
   flex-direction: column;
-  sdisplay: flex;
+  display: flexbox;
   justify-items: center;
   swidth: 100vw;
 }
