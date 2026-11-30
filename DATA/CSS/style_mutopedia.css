@@ -1,0 +1,711 @@
+@font-face {
+  font-family: 'Bahnschrift';
+  src: url('../FONT/bahnschrift.ttf') format('truetype');
+  font-stretch: semi-condensed;
+}
+
+html, body {
+  overflow-x: hidden;
+  -webkit-user-drag: none;
+}
+
+body {
+  background-image: url(../IMG/background.png);
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  zoom: 0.5;
+  -webkit-user-drag: none;
+}
+
+#scale-container {
+  sposition: absolute;
+  stransform-origin: top left;
+  flex-direction: column;
+  sdisplay: flex;
+  justify-items: center;
+  swidth: 100vw;
+}
+
+.title {
+  position: absolute;
+  top: 50px;
+}
+.title-bg {
+  display: block;
+  top: 100px;
+}
+
+.text-title {
+  position: absolute;
+  top: 25%;
+  left: 50%;
+  transform: translate(-50%, -50%) skewX(-15deg) scale(3.6, 5.4);
+  transform-origin: center center;
+  font-family: 'Bahnschrift', sans-serif;
+  font-stretch: semi-condensed;
+  font-weight: 1000;
+  letter-spacing: -0.5px;
+  color: #fff;
+  white-space: nowrap;
+  text-shadow:
+    -1px 0 0 #000, 1px 0 0 #000,
+    0 -1px 0 #000, 0 1px 0 #000,
+    -1px -1px 0 #000, -1px 1px 0 #000,
+    1px -1px 0 #000, 1px 1px 0 #000;
+}
+
+.bingo-grid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+}
+
+
+.text {
+  font-family: 'Bahnschrift', sans-serif;
+  font-stretch: semi-condensed;
+  font-weight: 700;
+  transform: scale(2.5, 3.6);
+  display: inline-block;
+  letter-spacing: -0.5px;
+  color: #fff;
+  text-shadow:
+    -1px 0 0 #000,
+    1px 0px 0 #000,
+    0 -1px 0 #000,
+    0 1px 0 #000,
+    -1px -1px 0 #000,
+    -1px  1px 0 #000,
+    1px -1px 0 #000,
+    1px  1px 0 #000;
+}
+
+#bingo {
+  height: 1116px;
+  display: flex;
+  flex-direction: row;
+  gap: 5.5px;
+}
+
+.column {
+  height: 1117px;
+  width: 139px;
+  display: flex;
+  flex-direction: column;
+  background-image: url(https://s-ak.kobojo.com/mutants/assets/mobile/hud/m_m_m/morphology/gradient.png);
+  background-size: 100% 100%;
+  background-position: center center;
+  background-repeat: no-repeat;
+}
+.no-column {
+  height: 1016px;
+  width: 151px;
+  margin-top: 113px;
+  display: flex;
+  flex-direction: column;
+}
+
+.selector {
+  height: 120px;
+  margin-top: 21.2px;
+  margin-left: 9.6px;
+  transition: transform 0.2s ease;
+  cursor: pointer;
+}
+
+.selector:hover {
+  transform: scale(1.08);
+}
+
+.selector.disabled,
+.selector.disabled:hover,
+.selector.disabled .m-icon {
+  cursor: default;
+  pointer-events: none;
+  transform: none;
+}
+
+.gene {
+  margin-top: 7px;
+  position: relative;
+}
+.g-background {
+  height: 81px;
+  left: 40px;
+  position: relative;
+}
+.g-gen {
+  height: 61.5px;
+  position: absolute;
+  left: 38px;
+  top: 1px;
+}
+
+.geneh {
+  margin-top: 26.5px;
+  margin-bottom: 50px;
+  position: relative;
+}
+.gh-background {
+  height: 59px;
+  left: 43px;
+  position: relative;
+}
+.gh-icon {
+  height: 61.5px;
+  position: relative;
+  left: -40px;
+  top: 0px;
+}
+
+.m-background {
+  height: 120px;
+  position: absolute;
+}
+.m-icon {
+  height: 116.5px;
+  position: relative;
+  cursor: pointer;
+  top: 1.7px;
+  left: 1.7px;
+  transition: filter 0.2s, transform 0.2s;
+}
+.m-skin {
+  height: 116.5px;
+  position: absolute;
+  margin-left: -165px;
+  z-index: 99 ;
+  pointer-events: none;
+}
+.m-gen1 {
+  height: 57.7px;
+  position: relative;
+  top: -119.3px;
+  left: 54.5px;
+  pointer-events: none;
+}
+.m-gen2 {
+  height: 57.7px;
+  position: relative;
+  top: -119.3px;
+  left: 43px;
+  pointer-events: none;
+}
+.m-selected {
+  height: 140px;
+  margin-left: -10px;
+  margin-top: -10px;
+  position: absolute;
+}
+
+.rewardv-icon {
+  margin-top: 15.8px;
+  margin-left: 15.6px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.rv-background {
+  height: 151px;
+  position: absolute;
+}
+.rv-icon {
+  height: 204px;
+  left: -46px;
+  top: -26.7px;
+  position: absolute;
+}
+.rv-larva {
+  height: 120px;
+  left: 25px;
+  top: 25px;
+  position: absolute;
+  transform: rotate(10deg);
+}
+.rv-larva-skin {
+  height: 60px;
+  left: 25px;
+  top: 65px;
+  position: absolute;
+}
+.rv-text {
+  position: relative;
+  text-align: center;
+  margin-top: 50px;
+  margin-left: -10px;
+  font-size: 75%;
+}
+
+.rewardh-icon {
+  margin-bottom: 108px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.rh-background {
+  height: 112px;
+  position: absolute;
+}
+.rh-icon {
+  height: 204px;
+  left: -13.3px;
+  top: -55px;
+  position: absolute;
+}
+.rh-larva {
+  height: 120px;
+  left: 60px;
+  top: 0px;
+  position: absolute;
+  transform: rotate(10deg);
+}
+.rh-larva-skin {
+  height: 60px;
+  left: 60px;
+  top: 35px;
+  position: absolute;
+}
+.rh-text {
+  position: relative;
+  text-align: center;
+  margin-top: 20px;
+  margin-left: 22px;
+  font-size: 75%;
+}
+
+.reward-icon {
+  margin-top: -27px;
+  margin-left: -20.5px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.r-background {
+  height: 206px;
+  position: absolute;
+}
+.r-icon {
+  height: 204px;
+  left: 3px;
+  top: -5px;
+  position: absolute;
+}
+.r-larva {
+  height: 150px;
+  left: 70px;
+  top: 20px;
+  position: absolute;
+  transform: rotate(10deg);
+}
+.r-larva-skin {
+  height: 100px;
+  left: 55px;
+  top: 50px;
+  position: absolute;
+}
+.r-text {
+  position: relative;
+  text-align: center;
+  margin-top: 70px;
+  margin-left: 35px;
+  font-size: 75%;
+  z-index: 1;
+}
+
+.mutopedia-title-bg {
+  display: block;
+  top: 100px;
+  width: 1100px;
+}
+
+.title-mutopedia {
+  position: absolute;
+  margin-top: 50px;
+}
+
+#mutopedia {
+  width: 1690px;
+  margin-top: 135px;
+  display: flex;
+  flex-direction: row;
+  position: absolute;
+}
+
+#profil {
+  width: max-content;
+  display: flex;
+  justify-content: center;
+}
+#info {
+  width:  max-content;
+  display: flex;
+  justify-content: center;
+  margin-left: -15px;
+}
+
+.profil-bg {
+  height: 1100px;
+}
+
+.info-bg {
+  height: 1100px;
+}
+
+.mutant {
+  width: 900px;
+  height: 1080px;
+  top: 0px;
+  position: absolute;
+}
+
+.mutant-fallback {
+  height: 460px;
+  width: 460px;
+  object-fit: contain;
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+
+.orbs {
+  margin-top: 780px;
+  justify-content: center;
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+}
+
+.orb-bg {
+  height: 130px;
+  margin: -5px;
+  transition: transform 0.2s ease;
+  cursor: pointer;
+}
+
+.orb-bg:hover {
+  transform: scale(1.08);
+}
+
+.credits {
+  margin-top: 920px;
+  position: absolute;
+}
+
+.credits-bg {
+  margin-left: 4px;
+  width: 590px;
+}
+
+.credits-text {
+  position: absolute;
+  top: 30px;
+  left: 220px;
+  font-size: 42px;
+}
+
+.type {
+  height: 155px;
+  top: 185px;
+  margin-left: 443.5px;
+  position: absolute;
+}
+
+.profil-text {
+  position: absolute;
+  text-align: center;
+  top: 80px;
+  z-index: 2;
+}
+
+.profil-genes {
+  top: -35px;
+  height: 115px;
+  width: 181.5px;
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+}
+
+.profil-gen {
+  height: 115px;
+  position: relative;
+}
+
+.versions {
+  height: 91.5px;
+  width: 576.2px;
+  top: 120px;
+  justify-content: center;
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  z-index: 2;
+}
+
+.skin {
+  height: 91.5px;
+  width: 96px;
+  position: relative;
+  transition: transform 0.2s ease;
+  cursor: pointer;
+}
+
+.skin:hover {
+  transform: scale(1.08);
+}
+.skin-background {
+  height: 91.5px;
+  width: 96px;
+  position: absolute;
+}
+
+.skin-icon {
+  height: 115px;
+  left: -8px;
+  top: -11px;
+  position: absolute;
+  pointer-events: none;
+}
+
+.level {
+  margin-top: 135px;
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  left: 640px;
+  top: -105px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.level:hover {
+  transform: scale(1.08);
+}
+
+.level-bg {
+  height: 130px;
+}
+
+.level-text {
+  font-family: 'Bahnschrift', sans-serif;
+  font-size: 45px;
+  display: inline-block;
+  color: #fff;
+  text-align: center;
+  margin-top: -105px;
+  line-height: 1;
+}
+
+.info-text {
+  position: absolute;
+  text-align: center;
+  margin-top: 90px;
+}
+
+.attack {
+  position: absolute;
+  display: flex;
+  margin-right: 400px;
+  width: 620px;
+}
+
+[class~="1"] {
+  margin-top: 297px;
+  
+}
+
+[class~="2"] {
+  margin-top: 430px;
+
+}
+
+.special-bg {
+  top: -45px;
+  position: absolute;
+  height: 145px;
+}
+
+.locked {
+  filter: brightness(50%);
+  opacity: 0.75;
+}
+
+.attack-gen {
+  z-index: 2;
+  height: 110px;
+  margin-top: -22px;
+  margin-left: -10px;
+}
+.attack-plus {
+  z-index: 1;
+  height: 100px;
+  margin-top: -22px;
+  margin-left: -85px;
+}
+
+.attack-name-text {
+  margin-left: 5px;
+  margin-top: 38px;
+  z-index: 1;
+  transform-origin: left center;
+  font-size: 15px;
+}
+
+.attack-count-text {
+  position: absolute;
+  left: 170px;
+  top: 30px;
+  z-index: 1;
+  transform-origin: left center;
+  font-family: 'Bahnschrift', sans-serif;
+  font-stretch: semi-condensed;
+  font-weight: 700;
+  font-size: 45px;
+  display: inline-block;
+  color: #fff;
+  text-shadow:
+    2px 0 0 #000,
+    2px 0px 0 #000,
+    0 -2px 0 #000,
+    0 2px 0 #000,
+    -2px -2px 0 #000,
+    -2px  2px 0 #000,
+    2px -3px 0 #000,
+    2px  2px 0 #000;
+}
+
+.attack-star-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  vertical-align: middle;
+  margin-top: -15px;
+  margin-right: 5px;
+}
+
+.bronze {
+  background-image: url('https://s-ak.kobojo.com/mutants/assets/mobile/thumbnails/star_bronze.png');
+}
+.silver {
+  background-image: url('https://s-ak.kobojo.com/mutants/assets/mobile/thumbnails/star_silver.png');
+}
+.gold {
+  background-image: url('https://s-ak.kobojo.com/mutants/assets/mobile/thumbnails/star_gold.png');
+}
+.platinum {
+  background-image: url('https://s-ak.kobojo.com/mutants/assets/mobile/thumbnails/star_platinum.png');
+}
+
+.abilitys {
+  position: absolute;
+}
+
+.ability {
+  z-index: 1;
+  height: 95px;
+  top: -52px;
+  right: -20px;
+  position: absolute;
+}
+
+.ability-plus {
+  height: 95px;
+  top: -55px;
+  right: -55px;
+  position: absolute;
+}
+
+.ability-count-text {
+  position: absolute;
+  left: -25px;
+  top: -35px;
+  z-index: 2;
+  transform-origin: left center;
+  font-size: 15px;
+}
+
+.text-b {
+  font-family: 'Bahnschrift', sans-serif;
+  font-stretch: semi-condensed;
+  font-weight: 700;
+  font-size: 50px;
+  display: inline-block;
+  color: #000;
+}
+
+.speed {
+  position: absolute;
+  right: 90px;
+  margin-top: 295px;
+  transform-origin: right center;
+}
+
+.life {
+  position: absolute;
+  right: 90px;
+  margin-top: 430px;
+  transform-origin: right center;
+}
+
+.description {
+  position: absolute;
+  top: 620px;
+  margin-left: 25px;
+  width: 980px;
+  font-size: 42px;
+  height: 400px;
+  overflow-y: scroll;
+}
+
+/* Contenedor principal */
+.bingos {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0px 0px;
+  max-width: 1100px;
+  height: 110px;
+  margin-top: 100px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overflow-y: hidden;
+}
+
+.bingos > * {
+  flex: 0 0 90px;
+  scroll-snap-align: start;
+}
+
+/* Cada botón */
+.bingo-selector {
+  width: 105px;
+}
+
+/* Icono interior (ahora sin margin-top negativo) */
+.bingo-icons {
+  sheight: 131.8px;
+  swidth: 84.7px;
+  sposition: relative;
+  /* margin-top: -22.5px;  ELIMINADO */
+}
+
+/* Fondo del botón */
+.b-background {
+  height: 81px;
+  top: 0;
+  left: 0;
+}
+
+/* Icono central */
+.b-icon {
+  height: 60px;
+  margin-top: -50%;
+  margin-left: 50%;
+  transform: translate(-50%, -50%);
+}

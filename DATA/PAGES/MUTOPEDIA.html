@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<title>MUTOPEDIA</title>
+	<link rel="icon" href="../IMG/morphology_grid.png">
+	<link rel="stylesheet" href="../CSS/style_mutopedia.css"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+	<div id="overlay" class="hidden"></div>
+	<div id="modal" class="hidden">
+		<div id="modal-scale-wrapper">
+			<div id="modal-content"></div>
+		</div>
+	</div>
+
+<div id="scale-container">
+
+  <!-- TITULO -->
+  <div class="title">
+    <span class="text-title"></span>
+    <img class="title-bg" src="../IMG/mutopedia/title_bg.png">
+  </div>
+
+  <!-- BINGOS -->
+	<div class="bingos" id="bingo-buttons"></div>
+
+  <!-- PARRILLA -->
+  <div class="bingo-grid">
+    <div id="bingo"></div>
+  </div>
+
+    <!-- TITULO -->
+  <div class="title-mutopedia">
+    <span class="text-title">Perfil de Mutante</span>
+    <img class="mutopedia-title-bg" src="../IMG/mutopedia/title_bg.png">
+  </div>
+
+  <!-- PERFIL -->
+  <div id="mutopedia">
+    <div id="profil">
+      <img class="profil-bg" src="https://s-ak.kobojo.com/mutants/assets/mobile/hud/m_m_m/profil_bg_normal.png">
+      <div class="profil-genes">
+        <img class="profil-gen" src="../IMG/gene_all.png">
+        <img class="profil-gen" src="../IMG/gene_all.png">
+      </div>
+      <span class="text profil-text">????</span>
+      <div class="versions">
+        <div class="skin">
+          <img class="skin-background" src="">
+          <img class="skin-icon" src="">
+        </div>
+      </div>
+      <div class="mutant"></div>
+      <div class="orbs"></div>
+      <img class="type" src="">
+      <div class="credits">
+        <img class="credits-bg" src="../IMG/mutopedia/credits.png">
+        <span class="text-b credits-text">00 por hora</span>
+      </div>
+    </div>
+    <div id="info">
+      <img class="info-bg" src="../IMG/mutopedia/info_profil.png">
+      <div class="level" role="button" tabindex="0" aria-label="Cambiar nivel">
+        <img class="level-bg" src="https://s-ak.kobojo.com/mutants/assets/mobile/hud/m_m_m/bg_level.png">
+        <span class="level-text" data-level="1" aria-live="polite">Niv<br>1</span>
+      </div>
+      <div class="attack 1" data-attack-slot="1">
+        <img class="special-bg" src="https://s-ak.kobojo.com/mutants/assets/mobile/hud/m_m_m/bg_attack_plus_v2.png" style="display:none;">
+        <img class="attack-gen" src="../IMG/mutopedia/attack_n.png">
+        <img class="attack-plus" src="../IMG/mutopedia/module.png" style="display:none;">
+        <span class="text attack-name-text">????</span>
+        <span class="attack-count-text"></span>
+      </div>
+      <div class="abilitys 1" data-ability-slot="1">
+        <img class="ability" src="">
+        <img class="ability-plus" src="../IMG/mutopedia/module.png" style="display:none;">
+        <span class="text ability-count-text"></span>
+      </div>
+      <div class="attack 2 locked" data-attack-slot="2">
+        <img class="special-bg" src="https://s-ak.kobojo.com/mutants/assets/mobile/hud/m_m_m/bg_attack_plus_v2.png" style="display:none;">
+        <img class="attack-gen" src="../IMG/mutopedia/attack_n.png">
+        <img class="attack-plus" src="../IMG/mutopedia/module.png" style="display:none;">
+        <span class="text attack-name-text">????</span>
+        <span class="attack-count-text"></span>
+      </div>
+      <div class="abilitys 2 locked" data-ability-slot="2">
+        <img class="ability" src="">
+        <img class="ability-plus" src="../IMG/mutopedia/module.png" style="display:none;">
+        <span class="text ability-count-text"></span>
+      </div>
+      <span class="text info-text">????</span>
+      <span class="text-b speed">0.00</span>
+      <span class="text-b life">000</span>
+      <span class="text-b description">????</span>
+    </div>
+  </div>
+
+</div>
+	<script src="../JS/mutantAnimation.js?v=8"></script>
+	<script src="../JS/mutopedia.js?v=3"></script>
+</body>
+</html>
