@@ -11,8 +11,8 @@ const CFG = Object.assign({
   etcFlip: true,               // engine UV rule: memory row 0 = picture bottom (sandbox default)
   skipIdle: false,             // false = blink / wait delays play like the game
   panel: {w: 368, h: 654, oy: 180, sc: 1},
-  standaloneScale: 1.90,  
-  standaloneOffsetY: 200,
+  standaloneScale: 0.83,
+  standaloneOffsetY: -100,
 }, window.MUTANT_ANIM || {});
 CFG.manifest = CFG.manifest || (CFG.base.replace(/\/+$/, "") + "/sprites.xml");
 CFG.spritesDir = (CFG.spritesDir || (CFG.base.replace(/\/+$/, "") + "/sprites")).replace(/\/+$/, "");
@@ -589,42 +589,11 @@ function parseStandaloneSpriteXml(xmlText) {
   }
   const spriteEl = doc.documentElement;
   if (!spriteEl || spriteEl.tagName !== "Sprite") return null;
-  const id = spriteEl.getAttribute("id") || "(unnamed)";
-  const spriteAutoLoop = spriteEl.getAttribute("autoLoop") === "true";
-  const spriteLoopFrame = Math.max(0, Math.round(num(spriteEl, "loopFrame", 0)));
-  const stateInfo = { maxFrame: 0, layerIdx: 0, groupIdx: 0, unresolvedIdx: 0 };
-  const root = buildNodes(spriteEl, id, stateInfo);
-  sortKeysRecursive(root);
 
-  const rootKeyFrames = [];
-  for (const comp of spriteEl.querySelectorAll(":scope > Composite")) {
-    const children = Array.from(comp.children);
-    for (let i = 0; i < children.length; i++) {
-      if (children[i].tagName !== "Sprite") continue;
-      i++;
-      while (i < children.length && children[i].tagName === "Key") {
-        rootKeyFrames.push(Math.round(num(children[i], "frame", 0)));
-        i++;
-      }
-    }
-  }
-  const rootKeyDuration = rootKeyFrames.length ? Math.max(...rootKeyFrames) + 1 : 1;
-  const rootInfo = frameSequenceInfo(Array.from(spriteEl.querySelectorAll(":scope > Frame")));
-  const sceneDuration = rootInfo.frameCount > 0 ? rootInfo.frameCount : Math.max(1, rootKeyDuration);
-  assignWrap(root, sceneDuration, spriteAutoLoop);
-
-  if (root.length === 0) return null;
-  return {
-    id,
-    root,
-    maxFrame: sceneDuration - 1,
-    frameDelays: rootInfo.delays,
-    autoLoop: spriteAutoLoop,
-    loopFrame: Math.min(spriteLoopFrame, sceneDuration - 1),
-    minDelay: Math.max(0, Math.round(num(spriteEl, "minDelay", 0))),
-    rndDelay: Math.max(0, Math.round(num(spriteEl, "rndDelay", 0))),
-    framerate: Math.max(1, Math.round(num(spriteEl, "framerate", 1)))
-  };
+  const wrapped = `<ArrayOfSprite>${xmlText}</ArrayOfSprite>`;
+  const scenes = parseSpriteXml(wrapped);
+  const spriteId = (spriteEl.getAttribute("id") || "").toLowerCase();
+  return scenes.find(scene => scene.id.toLowerCase() === spriteId) || scenes[0] || null;
 }
 function matIdentity() { return { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }; }
 function matTranslate(tx, ty) { return { a: 1, b: 0, c: 0, d: 1, e: tx, f: ty }; }
@@ -1266,15 +1235,10 @@ async function createStandalone(container, mutantId, variant = null) {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
     const dpr = window.devicePixelRatio || 1;
-    const baseFit = gameFit(460, 460);
-    const canvasCenterX = w / 2;
-    const canvasCenterY = h / 2;
+    const fit = gameFit(w, h);
     const verticalOffset = Number(CFG.standaloneOffsetY) || 0;
-    const fit = {
-      scale: baseFit.scale * CFG.standaloneScale * dpr,
-      offsetX: canvasCenterX,
-      offsetY: canvasCenterY + verticalOffset * dpr
-    };
+    fit.scale *= CFG.standaloneScale;
+    fit.offsetY += verticalOffset * dpr;
     const fitMatrix = matMul(matTranslate(fit.offsetX, fit.offsetY), matScale(fit.scale, fit.scale));
     visCount = 0;
     for (const node of scene.root) {

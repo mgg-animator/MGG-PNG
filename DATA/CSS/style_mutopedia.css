@@ -359,6 +359,7 @@ body {
   height: 1080px;
   top: 0px;
   position: absolute;
+  z-index: 10;
 }
 
 .mutant-fallback {
@@ -377,6 +378,7 @@ body {
   position: absolute;
   display: flex;
   flex-direction: row;
+  z-index: 11;
 }
 
 .orb-bg {
@@ -398,6 +400,7 @@ body {
 .credits-bg {
   margin-left: 4px;
   width: 590px;
+  z-index: 11;
 }
 
 .credits-text {
@@ -412,13 +415,14 @@ body {
   top: 185px;
   margin-left: 443.5px;
   position: absolute;
+  z-index: 12;
 }
 
 .profil-text {
   position: absolute;
   text-align: center;
   top: 80px;
-  z-index: 2;
+  z-index: 11;
 }
 
 .profil-genes {
@@ -428,6 +432,7 @@ body {
   position: absolute;
   display: flex;
   flex-direction: row;
+  z-index: 11;
 }
 
 .profil-gen {
@@ -443,7 +448,7 @@ body {
   position: absolute;
   display: flex;
   flex-direction: row;
-  z-index: 2;
+  z-index: 11;
 }
 
 .skin {
