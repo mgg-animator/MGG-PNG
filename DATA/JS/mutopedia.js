@@ -3,6 +3,7 @@
 // ============================================================
 let selectedVariant = null;
 let currentMutant = null;
+let profileRequestId = 0;
 let currentBingoUrl = null;
 let currentBingoData = null;
 
@@ -757,7 +758,7 @@ function buildGrid(data) {
       selector.innerHTML = `
         <div class="mutant-icon">
           <img class="m-background" src="https://s-ak.kobojo.com/mutants/assets/mobile/hud/mutopedia/slot_background_on.png">
-          <img class="m-icon" src="${thumbUrl}" onerror="this.src='https://s-ak.kobojo.com/mutants/assets/thumbnails/specimen_default.png'">
+          <img class="m-icon" src="https://s-ak.kobojo.com/mutants/assets/thumbnails/specimen_default.png" onerror="this.src='https://s-ak.kobojo.com/mutants/assets/thumbnails/specimen_default.png'">
           ${skinImgHTML}
           <img class="m-gen1" src="../IMG/gene_${gen1}.png">
           <img class="m-gen2" src="../IMG/gene_${gen2}.png">
@@ -768,6 +769,9 @@ function buildGrid(data) {
         if (!imageExists) {
           selector.classList.add("disabled");
           selector.title = "Mutante no disponible";
+        } else {
+          const thumbnail = selector.querySelector(".m-icon");
+          if (thumbnail) thumbnail.src = thumbUrl;
         }
       });
 
@@ -850,10 +854,14 @@ function selectMutant(selector) {
   addGlowToSelector(selector);
 
   const code = selector.dataset.code;
+  if (!code) return;
+  const requestId = ++profileRequestId;
+  currentMutant = code;
+  selectedVariant = null;
   const skin = selector.dataset.skin || null;
   const variantType = selector.dataset.variantType || null;
   const variantValue = selector.dataset.variantValue ? parseInt(selector.dataset.variantValue) : null;
-  if (code) loadProfile(code, skin, variantType, variantValue);
+  loadProfile(code, skin, variantType, variantValue, requestId);
 }
 
 // ============================================================
@@ -1000,17 +1008,19 @@ if (currentMutant) {
 // ============================================================
 //  PERFIL DEL MUTANTE (con PNG/PNG HD)
 // ============================================================
-async function loadProfile(code, skin = null, variantType = null, variantValue = null) {
+async function loadProfile(code, skin = null, variantType = null, variantValue = null, requestId = profileRequestId) {
   if (!mutantExists[code]) {
     console.warn("Mutante no existe:", code);
     return;
   }
   await loadGameDefinitions([code]);
+  if (requestId !== profileRequestId) return;
   const definition = mutantDefinitions[code];
   if (!definition) {
     throw new Error(`No se encontraron estadísticas para el mutante ${code}.`);
   }
   currentMutant = code;
+  selectedVariant = null;
 
   const { gen1, gen2 } = getGenesFromCode(code);
   const genImgs = document.querySelectorAll(".profil-genes .profil-gen");
@@ -1061,10 +1071,12 @@ async function loadProfile(code, skin = null, variantType = null, variantValue =
     }
   }
 
+  selectedVariant = variant;
   updateProfileType(code, type, variant);
   updateProfileStats(code, name, definition, variant);
-  await loadMutantImage(code, variant);
   await generateVariants(code, type, variant);
+  if (requestId !== profileRequestId) return;
+  await loadMutantImage(code, variant, requestId);
 }
 
 function updateProfileType(code, type, variant) {
@@ -1650,9 +1662,15 @@ function renderOrbSlots(slots, code) {
   container.style.display = slots.length ? "flex" : "none";
 }
 
-function setMutantFallbackImage(container, url) {
+function clearMutantDisplay(container) {
+  mutantAnimationInstance?.destroy();
+  mutantAnimationInstance = null;
   container.querySelectorAll(".mutant-anim-canvas").forEach(canvas => canvas.remove());
   container.querySelectorAll(".mutant-fallback").forEach(image => image.remove());
+}
+
+function setMutantFallbackImage(container, url) {
+  clearMutantDisplay(container);
   const image = document.createElement("img");
   image.className = "mutant-fallback";
   image.src = url;
@@ -1660,23 +1678,36 @@ function setMutantFallbackImage(container, url) {
   container.appendChild(image);
 }
 
-async function loadMutantImage(code, variant = null) {
+async function loadMutantImage(code, variant = null, requestId = profileRequestId) {
   const container = document.querySelector(".mutant");
-  if (!container) return;
+  if (!container || requestId !== profileRequestId || code !== currentMutant) return;
+
+  clearMutantDisplay(container);
 
   if (window.MutantAnim?.createStandalone) {
     try {
-      const animation = await window.MutantAnim.createStandalone(container, code, variant);
+      const animation = await window.MutantAnim.createStandalone(
+        container,
+        code,
+        variant,
+        () => requestId === profileRequestId && code === currentMutant
+      );
+      if (requestId !== profileRequestId || code !== currentMutant) {
+        animation?.destroy();
+        return;
+      }
       if (animation) {
         mutantAnimationInstance = animation;
         container.style.display = "block";
         return;
       }
     } catch (error) {
+      if (requestId !== profileRequestId || code !== currentMutant) return;
       console.warn("No se pudo cargar la animación standalone:", code, error);
     }
   }
 
+  if (requestId !== profileRequestId || code !== currentMutant) return;
   let paths = [];
   if (!variant) {
     paths = [`../../PNG/${code}.png`, `../../PNG HD/${code}.png`];
@@ -1688,7 +1719,9 @@ async function loadMutantImage(code, variant = null) {
 
   // Intentar cargar rutas PNG
   for (let p of paths) {
-    if (await checkImage(p)) {
+    const imageExists = await checkImage(p);
+    if (requestId !== profileRequestId || code !== currentMutant) return;
+    if (imageExists) {
       setMutantFallbackImage(container, p);
       return;
     }
@@ -1708,6 +1741,7 @@ async function loadMutantImage(code, variant = null) {
     }
   }
   const exists = await checkImage(thumbUrl);
+  if (requestId !== profileRequestId || code !== currentMutant) return;
   setMutantFallbackImage(
     container,
     exists ? thumbUrl : "https://s-ak.kobojo.com/mutants/assets/thumbnails/specimen_default.png"
@@ -1807,6 +1841,7 @@ async function generateVariants(code, type, currentVariant = null) {
 }
 
 async function toggleVariant(variant, el, code) {
+  if (code !== currentMutant) return;
   const basic = mutantBasicStatus[code] !== false;
 
   // Si ya está seleccionada y es skin, pero no tiene básica, no hacer nada
@@ -1815,12 +1850,16 @@ async function toggleVariant(variant, el, code) {
       // No permitir deseleccionar skin si no tiene versión básica
       return;
     }
+  }
+  const requestId = ++profileRequestId;
+
+  if (selectedVariant && JSON.stringify(selectedVariant) === JSON.stringify(variant)) {
     // Deseleccionar (solo si tiene básica)
     selectedVariant = null;
     el.querySelector(".skin-background").src = "https://s-ak.kobojo.com/mutants/assets/mobile/hud/mutopedia/btn_black.png";
     updateProfileType(code, mutantTypes[code] || "normal", null);
     updateProfileStats(code, mutantNames[code] || code, mutantDefinitions[code]);
-    await loadMutantImage(code, null); // Cargar base
+    await loadMutantImage(code, null, requestId);
     return;
   }
 
@@ -1835,11 +1874,11 @@ async function toggleVariant(variant, el, code) {
   
   // 🔥 CORRECCIÓN: pasar el objeto variant para base y skin
   if (variant.type === 'base') {
-    await loadMutantImage(code, variant); // { type: 'base', value: X }
+    await loadMutantImage(code, variant, requestId);
   } else if (variant.type === 'skin') {
-    await loadMutantImage(code, variant);
+    await loadMutantImage(code, variant, requestId);
   } else {
-    await loadMutantImage(code, null);
+    await loadMutantImage(code, null, requestId);
   }
 }
 function initProfileEmpty() {

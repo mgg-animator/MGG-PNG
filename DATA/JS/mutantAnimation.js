@@ -11,8 +11,8 @@ const CFG = Object.assign({
   etcFlip: true,               // engine UV rule: memory row 0 = picture bottom (sandbox default)
   skipIdle: false,             // false = blink / wait delays play like the game
   panel: {w: 368, h: 654, oy: 180, sc: 1},
-  standaloneScale: 0.83,
-  standaloneOffsetY: -100,
+  standaloneScale: 0.80,
+  standaloneOffsetY: -75,
 }, window.MUTANT_ANIM || {});
 CFG.manifest = CFG.manifest || (CFG.base.replace(/\/+$/, "") + "/sprites.xml");
 CFG.spritesDir = (CFG.spritesDir || (CFG.base.replace(/\/+$/, "") + "/sprites")).replace(/\/+$/, "");
@@ -1108,7 +1108,7 @@ async function create(container, mutantId) {
   return api;
 }
 
-async function createStandalone(container, mutantId, variant = null) {
+async function createStandalone(container, mutantId, variant = null, shouldCommit = () => true) {
   const code = String(mutantId || "").trim();
   if (!code) return null;
 
@@ -1155,6 +1155,7 @@ async function createStandalone(container, mutantId, variant = null) {
     }
   }
 
+  if (!shouldCommit()) return null;
   if (inst) inst.destroy();
 
   const scene = parseStandaloneSpriteXml(xmlText);
