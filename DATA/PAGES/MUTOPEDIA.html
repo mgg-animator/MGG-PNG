@@ -53,6 +53,10 @@
         </div>
       </div>
       <div class="mutant"></div>
+      <div class="orb-tooltip">
+        <img class="orb-tooltip-bg" src="../IMG/mutopedia/orb_tootip.png">
+        <span class="text-b orb-tooltip-text">Ataque +14%</span>
+      </div>
       <div class="orbs"></div>
       <img class="type" src="">
       <div class="credits">
@@ -75,7 +79,11 @@
       </div>
       <div class="abilitys 1" data-ability-slot="1">
         <img class="ability" src="">
-        <img class="ability-plus" src="../IMG/mutopedia/module.png" style="display:none;">
+        <img class="ability-plus" src="../IMG/mutopedia/module_ability.png" style="display:none;">
+        <span class="text ability-count-text"></span>
+      </div>
+      <div class="abilitys add 1" data-ability-slot="3" style="display:none;">
+        <img class="ability" src="">
         <span class="text ability-count-text"></span>
       </div>
       <div class="attack 2 locked" data-attack-slot="2">
@@ -87,18 +95,48 @@
       </div>
       <div class="abilitys 2 locked" data-ability-slot="2">
         <img class="ability" src="">
-        <img class="ability-plus" src="../IMG/mutopedia/module.png" style="display:none;">
+        <img class="ability-plus" src="../IMG/mutopedia/module_ability.png" style="display:none;">
+        <span class="text ability-count-text"></span>
+      </div>
+      <div class="abilitys add 2" data-ability-slot="4" style="display:none;">
+        <img class="ability" src="">
         <span class="text ability-count-text"></span>
       </div>
       <span class="text info-text">????</span>
       <span class="text-b speed">0.00</span>
       <span class="text-b life">000</span>
+      <span class="text info">Info</span>
+      <span class="text history">Historia</span>
       <span class="text-b description">????</span>
+    </div>
+    <div id="orbs-menu" aria-hidden="true">
+      <img class="orbs-menu-bg" src="../IMG/mutopedia/orbs_profil.png">
+      <div class="orb-filter filter-all" role="button" tabindex="0" aria-pressed="true">
+        <img class="filter-bg" src="../IMG/mutopedia/icon_type_tab_select.png">
+        <img class="filter-icon" src="https://s-ak.kobojo.com/mutants/assets/mobile/hud/common_files/filters/icon_type_all.png">
+      </div>
+      <div class="orb-filter filter-stats" role="button" tabindex="0" aria-pressed="false">
+        <img class="filter-bg" src="../IMG/mutopedia/orb_tab.png">
+        <span class="text text-filter">Estadísticas</span>
+      </div>
+      <div class="orb-filter filter-ability" role="button" tabindex="0" aria-pressed="false">
+        <img class="filter-bg" src="../IMG/mutopedia/orb_tab.png">
+        <span class="text text-filter">Habilidades</span>
+      </div>
+
+      <div class="orb-filter filter-special" role="button" tabindex="0" aria-pressed="true">
+        <img class="filter-bg" src="../IMG/mutopedia/orb_special_tab_select.png">
+        <span class="text text-filter">Especiales</span>
+      </div>
+
+      <div class="orbs-container">
+      </div>
+
     </div>
   </div>
 
 </div>
 	<script src="../JS/mutantAnimation.js?v=11"></script>
-	<script src="../JS/mutopedia.js?v=3"></script>
+	<script src="../JS/mutopedia.js?v=5"></script>
 </body>
 </html>

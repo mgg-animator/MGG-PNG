@@ -15,6 +15,147 @@ let mutantBasicStatus = {};
 let mutantDefinitions = {};
 let localisation = {};
 let mutantAnimationInstance = null;
+let selectedOrbSlot = null;
+let orbSlotsOwnerCode = null;
+let orbSlotsSignature = "";
+let currentOrbSlotKind = null;
+let currentOrbFilter = "all";
+
+const basicOrbs = {
+  attack: {
+    orb_basic_attack: 2,
+    orb_basic_attack_01: 5,
+    orb_basic_attack_02: 10,
+    orb_basic_attack_03: 12,
+    orb_basic_attack_04: 14,
+    orb_basic_attack_05: 16,
+    orb_basic_attack_06: 17,
+    orb_basic_attack_07: 18
+  },
+  life: {
+    orb_basic_life: 5,
+    orb_basic_life_01: 10,
+    orb_basic_life_02: 15,
+    orb_basic_life_03: 20,
+    orb_basic_life_04: 25,
+    orb_basic_life_05: 28,
+    orb_basic_life_06: 30,
+    orb_basic_life_07: 35
+  },
+  shield: {
+    orb_basic_shield: 3,
+    orb_basic_shield_01: 7,
+    orb_basic_shield_02: 15,
+    orb_basic_shield_03: 19,
+    orb_basic_shield_04: 22,
+    orb_basic_shield_05: 24,
+    orb_basic_shield_06: 25
+  },
+  regen: {
+    orb_basic_regenerate: 3,
+    orb_basic_regenerate_01: 7,
+    orb_basic_regenerate_02: 15,
+    orb_basic_regenerate_03: 20,
+    orb_basic_regenerate_04: 25,
+    orb_basic_regenerate_05: 28,
+    orb_basic_regenerate_06: 30
+  },
+  retaliate: {
+    orb_basic_retaliate: 3,
+    orb_basic_retaliate_01: 7,
+    orb_basic_retaliate_02: 15,
+    orb_basic_retaliate_03: 17,
+    orb_basic_retaliate_04: 18,
+    orb_basic_retaliate_05: 19,
+    orb_basic_retaliate_06: 20
+  },
+  slash: {
+    orb_basic_slash: 3,
+    orb_basic_slash_01: 7,
+    orb_basic_slash_02: 15,
+    orb_basic_slash_03: 19,
+    orb_basic_slash_04: 22,
+    orb_basic_slash_05: 24,
+    orb_basic_slash_06: 25
+  },
+  strengthen: {
+    orb_basic_strengthen: 3,
+    orb_basic_strengthen_01: 7,
+    orb_basic_strengthen_02: 15,
+    orb_basic_strengthen_03: 19,
+    orb_basic_strengthen_04: 22,
+    orb_basic_strengthen_05: 24,
+    orb_basic_strengthen_06: 25
+  },
+  weaken: {
+    orb_basic_weaken: 3,
+    orb_basic_weaken_01: 7,
+    orb_basic_weaken_02: 15,
+    orb_basic_weaken_03: 19,
+    orb_basic_weaken_04: 22,
+    orb_basic_weaken_05: 24,
+    orb_basic_weaken_06: 25
+  }
+};
+
+const specialOrbs = {
+  speed: {
+    orb_special_speed: 1.02,
+    orb_special_speed_01: 1.05,
+    orb_special_speed_02: 1.10,
+    orb_special_speed_03: 1.15,
+    orb_special_speed_04: 1.18,
+    orb_special_speed_05: 1.20
+  },
+  shield: {
+    orb_special_addshield: 2,
+    orb_special_addshield_01: 5,
+    orb_special_addshield_02: 13,
+    orb_special_addshield_03: 20,
+    orb_special_addshield_04: 26,
+    orb_special_addshield_05: 30
+  },
+  regen: {
+    orb_special_addregenerate: 2,
+    orb_special_addregenerate_01: 5,
+    orb_special_addregenerate_02: 14,
+    orb_special_addregenerate_03: 22,
+    orb_special_addregenerate_04: 29,
+    orb_special_addregenerate_05: 35
+  },
+  retaliate: {
+    orb_special_addretaliate: 1,
+    orb_special_addretaliate_01: 2,
+    orb_special_addretaliate_02: 5,
+    orb_special_addretaliate_03: 13,
+    orb_special_addretaliate_04: 20,
+    orb_special_addretaliate_05: 25
+  },
+  slash: {
+    orb_special_addslash: 2,
+    orb_special_addslash_01: 5,
+    orb_special_addslash_02: 13,
+    orb_special_addslash_03: 20,
+    orb_special_addslash_04: 26,
+    orb_special_addslash_05: 30
+  },
+  strengthen: {
+    orb_special_addstrengthen: 2,
+    orb_special_addstrengthen_01: 5,
+    orb_special_addstrengthen_02: 13,
+    orb_special_addstrengthen_03: 20,
+    orb_special_addstrengthen_04: 26,
+    orb_special_addstrengthen_05: 30
+  },
+  weaken: {
+    orb_special_addweaken: 2,
+    orb_special_addweaken_01: 5,
+    orb_special_addweaken_02: 13,
+    orb_special_addweaken_03: 20,
+    orb_special_addweaken_04: 26,
+    orb_special_addweaken_05: 30
+  }
+};
 
 
 // Lista de botones (ejemplo)
@@ -229,10 +370,12 @@ async function loadGameDefinitions(codes) {
       const [slot, ...abilityParts] = section.split(":");
       if (slot) abilities[slot.trim()] = abilityParts.join(":").trim();
     });
+    const spX100 = Number(tags.spX100) || 0;
 
     mutantDefinitions[code] = {
       dna: tags.dna || "",
-      speed: Number(tags.spX100) ? 1000 / Number(tags.spX100) : 0,
+      spX100,
+      speed: spX100 ? 1000 / spX100 : 0,
       life: Number(tags.lifePoint) || 0,
       atk1: parseGameAttack(tags.atk1),
       atk1p: parseGameAttack(tags.atk1p),
@@ -293,8 +436,12 @@ function getStarName(stars) {
 function getFinalAttackValue(baseValue, bonuses) {
   const levelAdjustedValue = applyLevelMultiplier(baseValue);
   const skinAdjustedValue = levelAdjustedValue * bonuses.skinMultiplier;
-  const starIncrement = Math.round(skinAdjustedValue * (getStarMultiplier(bonuses.stars) - 1));
-  return Math.trunc(skinAdjustedValue + starIncrement);
+  const orbAdjustedValue = skinAdjustedValue *
+    (1 + getEquippedBasicOrbPercentage("attack") / 100);
+  const starIncrement = Math.round(
+    orbAdjustedValue * (getStarMultiplier(bonuses.stars) - 1)
+  );
+  return Math.trunc(orbAdjustedValue + starIncrement);
 }
 
 function getCurrentLevel() {
@@ -309,8 +456,12 @@ function applyLevelMultiplier(value, level = getCurrentLevel()) {
 function setAttackValueDisplay(element, baseValue, bonuses) {
   const levelAdjustedValue = applyLevelMultiplier(baseValue);
   const skinAdjustedValue = levelAdjustedValue * bonuses.skinMultiplier;
-  const starIncrement = Math.round(skinAdjustedValue * (getStarMultiplier(bonuses.stars) - 1));
-  element.replaceChildren(document.createTextNode(String(Math.trunc(skinAdjustedValue))));
+  const orbAdjustedValue = skinAdjustedValue *
+    (1 + getEquippedBasicOrbPercentage("attack") / 100);
+  const starIncrement = Math.round(
+    orbAdjustedValue * (getStarMultiplier(bonuses.stars) - 1)
+  );
+  element.replaceChildren(document.createTextNode(String(Math.trunc(orbAdjustedValue))));
   if (!bonuses.stars || !starIncrement) return;
 
   const badge = document.createElement("span");
@@ -942,7 +1093,14 @@ function updateProfileStats(code, name, definition, variant = null) {
 
   const speed = document.querySelector(".speed");
   if (speed) {
-    const roundedSpeed = Math.round((definition.speed || 0) * 100) / 100;
+    const speedOrbValue = getEquippedSpecialOrbValue("speed");
+    const adjustedSpX100 = speedOrbValue && definition.spX100
+      ? Math.trunc(definition.spX100 / speedOrbValue)
+      : 0;
+    const currentSpeed = adjustedSpX100 > 0
+      ? 1000 / adjustedSpX100
+      : (definition.speed || 0);
+    const roundedSpeed = Math.round(currentSpeed * 100) / 100;
     speed.textContent = Number.isInteger(roundedSpeed) ? String(roundedSpeed) : roundedSpeed.toFixed(2);
   }
 
@@ -950,18 +1108,22 @@ function updateProfileStats(code, name, definition, variant = null) {
   if (credits) {
     credits.textContent = `${Math.trunc((definition.bank || 0) * getCurrentLevel())} por hora`;
   }
-  renderOrbSlots(definition.orbSlots);
+  renderOrbSlots(definition.orbSlots, code);
+  updateBasicOrbDisabledStates();
 
   const bonuses = getVariantBonuses(code, variant);
   const life = document.querySelector(".life");
   if (life) {
     const levelAdjustedLife = applyLevelMultiplier(definition.life || 0);
-    life.textContent = String(Math.trunc(levelAdjustedLife * bonuses.lifeMultiplier));
+    const lifeWithSkinAndStars = Math.trunc(levelAdjustedLife * bonuses.lifeMultiplier);
+    const lifeOrbPercentage = getEquippedBasicOrbPercentage("life");
+    life.textContent = String(Math.trunc(lifeWithSkinAndStars * (1 + lifeOrbPercentage / 100)));
   }
 
   const abilityEntry = Object.entries(definition.abilities)
     .find(([, ability]) => ability && !ability.toLowerCase().endsWith("_plus"));
   const abilityName = abilityEntry ? abilityEntry[1] : "";
+  const abilityCategory = getOrbAbilityCategory(abilityName);
   const isRetaliate = abilityName.toLowerCase().includes("retaliate");
   const level = getCurrentLevel();
   const abilityUnlocked = level >= 4;
@@ -969,6 +1131,16 @@ function updateProfileStats(code, name, definition, variant = null) {
   const abilityValue = abilityPlusUnlocked
     ? (definition.ability2 || 0)
     : (definition.ability1 || 0);
+  const abilityValueWithOrbs = Math.abs(abilityValue) +
+    getEquippedBasicOrbPercentage(abilityCategory);
+  const addedAbility = getEquippedSpecialOrbAbility();
+  const addedAbilityCategory = addedAbility?.category || null;
+  const addedAbilityPercentage = addedAbility?.percentage || 0;
+  const addedAbilityPercentageWithOrbs = addedAbilityPercentage +
+    getEquippedBasicOrbPercentage(addedAbilityCategory);
+  const addedAbilityName = addedAbilityCategory
+    ? `ability_${addedAbilityCategory}`
+    : "";
 
   [1, 2].forEach(slot => {
     const attackContainer = document.querySelector(`[data-attack-slot="${slot}"]`);
@@ -1037,20 +1209,424 @@ function updateProfileStats(code, name, definition, variant = null) {
     if (abilityValueElement) {
       abilityValueElement.style.display = showAbility ? "inline-block" : "none";
       if (showAbility) {
-        setAbilityValueDisplay(abilityValueElement, attack.value, abilityValue, bonuses);
+        setAbilityValueDisplay(abilityValueElement, attack.value, abilityValueWithOrbs, bonuses);
+      }
+    }
+
+    const addedAbilityContainer = document.querySelector(`[data-ability-slot="${slot + 2}"]`);
+    if (addedAbilityContainer) {
+      const showAddedAbility = Boolean(addedAbilityName) &&
+        !(addedAbilityCategory === "retaliate" && slot === 2);
+      addedAbilityContainer.style.display = showAddedAbility ? "block" : "none";
+      addedAbilityContainer.classList.toggle(
+        "locked",
+        showAddedAbility && (!abilityUnlocked || baseLocked)
+      );
+
+      const addedAbilityImage = addedAbilityContainer.querySelector(".ability");
+      const addedAbilityValue = addedAbilityContainer.querySelector(".ability-count-text");
+      const addedAbilityPlusIcon = addedAbilityContainer.querySelector(".ability-plus");
+      if (addedAbilityPlusIcon) {
+        addedAbilityPlusIcon.style.display = "none";
+      }
+      if (addedAbilityImage) {
+        addedAbilityImage.style.display = showAddedAbility ? "block" : "none";
+        if (showAddedAbility) {
+          addedAbilityImage.src = `../IMG/mutopedia/${addedAbilityName}.png`;
+          addedAbilityImage.alt = addedAbilityName.replace(/^ability_/, "").replace(/_/g, " ");
+          addedAbilityImage.title = addedAbilityImage.alt;
+        }
+      }
+      if (addedAbilityValue) {
+        addedAbilityValue.style.display = showAddedAbility ? "inline-block" : "none";
+        if (showAddedAbility) {
+          setAbilityValueDisplay(
+            addedAbilityValue,
+            attack.value,
+            addedAbilityPercentageWithOrbs,
+            bonuses
+          );
+        }
       }
     }
   });
 }
 
-function renderOrbSlots(slots) {
+function openOrbsMenu(slotElement, slotKind) {
+  const menu = document.getElementById("orbs-menu");
+  const definition = mutantDefinitions[currentMutant];
+  if (!menu || !slotElement || !definition) return;
+
+  document.querySelectorAll(".orbs .orb-selected").forEach(slot => {
+    slot.classList.remove("orb-selected");
+    slot.querySelector(".orb-delete")?.remove();
+  });
+  selectedOrbSlot = slotElement;
+  selectedOrbSlot.classList.add("orb-selected");
+  renderOrbDeleteButton(slotElement);
+  setOrbSelectionVisuals(true, slotElement);
+  currentOrbSlotKind = slotKind;
+  currentOrbFilter = slotKind === "special" ? "special" : "all";
+  updateOrbFilterButtons(slotKind);
+  renderOrbSelectors(slotKind, definition);
+  menu.classList.add("open");
+  menu.setAttribute("aria-hidden", "false");
+}
+
+function closeOrbsMenu() {
+  const menu = document.getElementById("orbs-menu");
+  selectedOrbSlot?.classList.remove("orb-selected");
+  selectedOrbSlot?.querySelector(".orb-delete")?.remove();
+  selectedOrbSlot = null;
+  currentOrbSlotKind = null;
+  setOrbSelectionVisuals(false);
+  if (menu) {
+    menu.classList.remove("open");
+    menu.setAttribute("aria-hidden", "true");
+  }
+}
+
+function setOrbSelectionVisuals(selected, slotElement = null) {
+  document.querySelector(".orbs")?.classList.toggle("orbs-selected", selected);
+  document.querySelector(".credits")?.classList.toggle("orbs-fade-out", selected);
+  const tooltip = document.querySelector(".orb-tooltip");
+  if (!tooltip) return;
+
+  const equippedOrb = selected ? slotElement?.querySelector(".orb-icon") : null;
+  const tooltipText = tooltip.querySelector(".orb-tooltip-text");
+  if (equippedOrb) {
+    const orbId = equippedOrb.dataset.orbId || "";
+    if (tooltipText) {
+      tooltipText.textContent = localisation[orbId.toLowerCase()] || equippedOrb.alt || orbId;
+    }
+    tooltip.classList.add("orbs-fade-in");
+  } else {
+    tooltip.classList.remove("orbs-fade-in");
+    if (tooltipText) tooltipText.textContent = "";
+  }
+}
+
+function renderOrbDeleteButton(slot) {
+  const equippedOrb = slot.querySelector(".orb-icon");
+  const currentButton = slot.querySelector(".orb-delete");
+  if (!equippedOrb) {
+    currentButton?.remove();
+    return;
+  }
+  if (currentButton) return;
+
+  const deleteButton = document.createElement("img");
+  deleteButton.className = "orb-delete";
+  deleteButton.src = "../IMG/mutopedia/btn_delete.png";
+  deleteButton.alt = `Eliminar ${equippedOrb.alt || "orbe"}`;
+  deleteButton.setAttribute("role", "button");
+  deleteButton.setAttribute("tabindex", "0");
+
+  const removeEquippedOrb = event => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!equippedOrb.isConnected) return;
+
+    equippedOrb.remove();
+    deleteButton.remove();
+    setOrbSelectionVisuals(true, slot);
+
+    const code = currentMutant;
+    const definition = mutantDefinitions[code];
+    if (code && definition) {
+      updateProfileStats(code, mutantNames[code] || code, definition, selectedVariant);
+    }
+  };
+  deleteButton.addEventListener("click", removeEquippedOrb);
+  deleteButton.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      removeEquippedOrb(event);
+    }
+  });
+  slot.appendChild(deleteButton);
+}
+
+function initOrbsMenu() {
+  const menu = document.getElementById("orbs-menu");
+  if (!menu) return;
+
+  menu.querySelectorAll(".orb-filter").forEach(filterButton => {
+    const activateFilter = event => {
+      event.preventDefault();
+      event.stopPropagation();
+      const filter = ["filter-all", "filter-stats", "filter-ability", "filter-special"]
+        .find(className => filterButton.classList.contains(className))
+        ?.replace("filter-", "");
+      if (filter === "special" || !["all", "stats", "ability"].includes(filter)) return;
+      if (currentOrbSlotKind !== "basic") return;
+
+      currentOrbFilter = filter;
+      updateOrbFilterButtons(currentOrbSlotKind);
+      const definition = mutantDefinitions[currentMutant];
+      if (definition) renderOrbSelectors(currentOrbSlotKind, definition);
+    };
+    filterButton.addEventListener("click", activateFilter);
+    filterButton.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") activateFilter(event);
+    });
+  });
+
+  document.addEventListener("click", event => {
+    if (!(event.target instanceof Element)) return;
+    if (event.target.closest("#orbs-menu")) return;
+    if (event.target.closest(".orb-slot, .orb-slot-special")) return;
+    closeOrbsMenu();
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeOrbsMenu();
+  });
+}
+
+function updateOrbFilterButtons(slotKind) {
+  const isSpecial = slotKind === "special";
+  const allFilter = document.querySelector(".filter-all");
+  const statsFilter = document.querySelector(".filter-stats");
+  const abilityFilter = document.querySelector(".filter-ability");
+  const specialFilter = document.querySelector(".filter-special");
+
+  [allFilter, statsFilter, abilityFilter].forEach(filter => {
+    if (filter) filter.style.display = isSpecial ? "none" : "flex";
+  });
+  if (specialFilter) {
+    specialFilter.style.display = isSpecial ? "flex" : "none";
+    specialFilter.setAttribute("aria-pressed", String(isSpecial));
+    const background = specialFilter.querySelector(".filter-bg");
+    if (background && isSpecial) {
+      background.src = "../IMG/mutopedia/orb_special_tab_select.png";
+    }
+  }
+
+  if (isSpecial) return;
+  const selectedFilter = currentOrbFilter;
+  [
+    [allFilter, "all"],
+    [statsFilter, "stats"],
+    [abilityFilter, "ability"]
+  ].forEach(([filter, name]) => {
+    if (!filter) return;
+    const selected = name === selectedFilter;
+    const background = filter.querySelector(".filter-bg");
+    if (background) {
+      const filename = name === "all"
+        ? (selected ? "icon_type_tab_select.png" : "icon_type_tab.png")
+        : (selected ? "orb_tab_select.png" : "orb_tab.png");
+      background.src = `../IMG/mutopedia/${filename}`;
+    }
+    filter.setAttribute("aria-pressed", String(selected));
+  });
+}
+
+function getMutantOrbAbilityCategory(definition) {
+  const ability = Object.values(definition.abilities || {})
+    .find(value => value && !value.toLowerCase().endsWith("_plus"));
+  return getOrbAbilityCategory(ability);
+}
+
+function getOrbAbilityCategory(value) {
+  if (!value) return null;
+  const category = value.toLowerCase()
+    .replace(/^ability_/, "")
+    .replace(/_plus$/, "")
+    .replace(/_\d+$/, "")
+    .replace(/^add/, "");
+  if (category === "regenerate") return "regen";
+
+  return ["shield", "regen", "retaliate", "slash", "strengthen", "weaken"].includes(category)
+    ? category
+    : null;
+}
+
+function getEquippedSpecialOrbAbilityCategories() {
+  return [...document.querySelectorAll(".orb-slot-special .orb-icon")]
+    .map(icon => getOrbAbilityCategory(icon.dataset.orbId?.replace(/^orb_special_/, "")))
+    .filter(Boolean);
+}
+
+function isAbilityOrbCategory(category) {
+  return ["shield", "regen", "retaliate", "slash", "strengthen", "weaken"].includes(category);
+}
+
+function hasAbilityForOrbCategory(category) {
+  if (!isAbilityOrbCategory(category)) return true;
+
+  const definition = mutantDefinitions[currentMutant];
+  return Boolean(definition && getMutantOrbAbilityCategory(definition) === category) ||
+    getEquippedSpecialOrbAbilityCategories().includes(category);
+}
+
+function updateBasicOrbDisabledStates() {
+  document.querySelectorAll(".orb-slot .orb-icon").forEach(icon => {
+    const category = getOrbAbilityCategory(
+      (icon.dataset.orbId || "").replace(/^orb_basic_/, "")
+    );
+    if (!isAbilityOrbCategory(category)) return;
+    icon.classList.toggle("orb-disabled", !hasAbilityForOrbCategory(category));
+  });
+}
+
+function getEquippedSpecialOrbValue(category) {
+  const orbs = specialOrbs[category];
+  if (!orbs) return null;
+
+  for (const icon of document.querySelectorAll(".orb-slot-special .orb-icon")) {
+    const orbId = icon.dataset.orbId || "";
+    if (Object.prototype.hasOwnProperty.call(orbs, orbId)) {
+      return orbs[orbId];
+    }
+  }
+  return null;
+}
+
+function getEquippedBasicOrbPercentage(category) {
+  const orbs = basicOrbs[category];
+  if (!orbs) return 0;
+  if (isAbilityOrbCategory(category) && !hasAbilityForOrbCategory(category)) return 0;
+
+  return [...document.querySelectorAll(".orb-slot .orb-icon")]
+    .reduce((total, icon) => {
+      const orbValue = orbs[icon.dataset.orbId];
+      return total + (Number.isFinite(orbValue) ? orbValue : 0);
+    }, 0);
+}
+
+function getEquippedSpecialOrbAbility() {
+  for (const icon of document.querySelectorAll(".orb-slot-special .orb-icon")) {
+    const orbId = icon.dataset.orbId || "";
+    const category = getOrbAbilityCategory(orbId.replace(/^orb_special_/, ""));
+    if (!category) continue;
+
+    for (const orbs of Object.values(specialOrbs)) {
+      if (Object.prototype.hasOwnProperty.call(orbs, orbId)) {
+        return { category, percentage: orbs[orbId] };
+      }
+    }
+  }
+  return null;
+}
+
+function renderOrbSelectors(slotKind, definition) {
+  const container = document.querySelector("#orbs-menu .orbs-container");
+  if (!container) return;
+
+  const catalog = slotKind === "special" ? specialOrbs : basicOrbs;
+  const abilityCategory = getMutantOrbAbilityCategory(definition);
+  const abilityCategories = ["shield", "regen", "retaliate", "slash", "strengthen", "weaken"];
+  const availableAbilityCategories = new Set([
+    abilityCategory,
+    ...getEquippedSpecialOrbAbilityCategories()
+  ].filter(Boolean));
+  const entries = Object.entries(catalog).flatMap(([category, orbs]) => {
+    const shouldShow = slotKind === "special"
+      ? category === "speed" || (abilityCategories.includes(category) && category !== abilityCategory)
+      : currentOrbFilter === "stats"
+        ? category === "attack" || category === "life"
+        : currentOrbFilter === "ability"
+          ? availableAbilityCategories.has(category)
+          : category === "attack" || category === "life" || availableAbilityCategories.has(category);
+    if (!shouldShow) return [];
+
+    return Object.entries(orbs).map(([id, value]) => ({ id, value }));
+  });
+
+  container.replaceChildren();
+  entries.forEach(({ id, value }) => {
+    const selector = document.createElement("div");
+    selector.className = "orb-selector";
+    selector.dataset.orbId = id;
+    selector.dataset.orbValue = String(value);
+
+    const name = document.createElement("span");
+    name.className = "text orb-selector-text";
+    name.textContent = localisation[id.toLowerCase()] || id;
+
+    const icon = document.createElement("img");
+    icon.className = "orb-selector-icon";
+    icon.src = `https://s-ak.kobojo.com/mutants/assets/mobile/thumbnails/${id}.png`;
+    icon.alt = name.textContent;
+
+    const background = document.createElement("img");
+    background.className = "orb-selector-bg";
+    background.src = "../IMG/mutopedia/fx_item_hc_small_orbs.png";
+    background.alt = "";
+
+    const equip = document.createElement("div");
+    equip.className = "orb-equip";
+    equip.setAttribute("role", "button");
+    equip.setAttribute("tabindex", "0");
+    equip.setAttribute("aria-label", `Equipar ${name.textContent}`);
+
+    const equipText = document.createElement("span");
+    equipText.className = "text equip-text";
+    equipText.textContent = "Equipar";
+
+    const equipButton = document.createElement("img");
+    equipButton.className = "equip-button";
+    equipButton.src = "../IMG/mutopedia/orb_equip_button.png";
+    equipButton.alt = "";
+
+    equip.append(equipText, equipButton);
+    equip.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!selectedOrbSlot?.isConnected) return;
+
+      selectedOrbSlot.querySelector(".orb-delete")?.remove();
+      selectedOrbSlot.querySelector(".orb-icon")?.remove();
+      const equippedIcon = document.createElement("img");
+      equippedIcon.className = "orb-icon";
+      equippedIcon.src = icon.src;
+      equippedIcon.alt = name.textContent;
+      equippedIcon.dataset.orbId = id;
+      equippedIcon.dataset.orbValue = selector.dataset.orbValue;
+      selectedOrbSlot.appendChild(equippedIcon);
+      renderOrbDeleteButton(selectedOrbSlot);
+      setOrbSelectionVisuals(true, selectedOrbSlot);
+
+      const code = currentMutant;
+      const definition = mutantDefinitions[code];
+      if (code && definition) {
+        updateProfileStats(code, mutantNames[code] || code, definition, selectedVariant);
+      }
+    });
+    equip.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        equip.click();
+      }
+    });
+
+    selector.append(name, icon, background, equip);
+    container.appendChild(selector);
+  });
+}
+
+function renderOrbSlots(slots, code) {
   const container = document.querySelector(".orbs");
   if (!container) return;
 
+  const signature = slots.join(";");
+  if (orbSlotsOwnerCode === code && orbSlotsSignature === signature) {
+    container.style.display = slots.length ? "flex" : "none";
+    return;
+  }
+
+  closeOrbsMenu();
+  selectedOrbSlot = null;
+  orbSlotsOwnerCode = code;
+  orbSlotsSignature = signature;
   container.replaceChildren();
   slots.forEach(slot => {
     const orbSlot = document.createElement("div");
     orbSlot.className = slot === "s" ? "orb-slot-special" : "orb-slot";
+    orbSlot.setAttribute("role", "button");
+    orbSlot.setAttribute("tabindex", "0");
+    orbSlot.setAttribute("aria-label", slot === "s" ? "Abrir orbes especiales" : "Abrir orbes normales");
 
     const background = document.createElement("img");
     background.className = "orb-bg";
@@ -1058,6 +1634,17 @@ function renderOrbSlots(slots) {
     background.alt = slot === "s" ? "Orbe especial" : "Orbe normal";
 
     orbSlot.appendChild(background);
+    const activateMenu = event => {
+      event.preventDefault();
+      event.stopPropagation();
+      openOrbsMenu(orbSlot, slot === "s" ? "special" : "basic");
+    };
+    orbSlot.addEventListener("click", activateMenu);
+    orbSlot.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        activateMenu(event);
+      }
+    });
     container.appendChild(orbSlot);
   });
   container.style.display = slots.length ? "flex" : "none";
@@ -1339,6 +1926,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   console.log("Inicializando...");
   initProfileEmpty();
   initLevelEditor();
+  initOrbsMenu();
 
   await preloadAllMutants();
   await loadGachaTags();

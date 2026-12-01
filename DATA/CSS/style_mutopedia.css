@@ -345,12 +345,36 @@ body {
   justify-content: center;
   margin-left: -15px;
 }
+#orbs-menu {
+  width:  max-content;
+  display: flex;
+  justify-content: center;
+  margin-left: -15px;
+  position: absolute;
+  margin-left: 604px;
+  z-index: 20;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+}
+
+#orbs-menu.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.25s ease, visibility 0s;
+}
 
 .profil-bg {
   height: 1100px;
 }
 
 .info-bg {
+  height: 1100px;
+}
+
+.orbs-menu-bg {
   height: 1100px;
 }
 
@@ -379,26 +403,126 @@ body {
   display: flex;
   flex-direction: row;
   z-index: 11;
+  transition: transform 0.2s ease;
+  will-change: transform;
+}
+
+.orbs.orbs-selected {
+  transform: translateY(170px);
+}
+
+.orb-slot {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  transition: transform 0.2s ease;
+  cursor: pointer;
+}
+.orb-slot:hover {
+  transform: scale(1.1);
+}
+
+.orb-slot-special {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  transition: transform 0.2s ease;
+  cursor: pointer;
+}
+.orb-slot-special:hover {
+  transform: scale(1.1);
+}
+
+.orb-selected {
+  transform: scale(1.4);
+  animation: pulse-brightness 1.2s ease-in-out infinite;
+  transition: transform 0.2s ease;
+}
+.orb-selected:hover {
+  transform: scale(1.4);
+}
+
+@keyframes pulse-brightness {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.5); }
 }
 
 .orb-bg {
   height: 130px;
   margin: -5px;
-  transition: transform 0.2s ease;
-  cursor: pointer;
 }
 
-.orb-bg:hover {
+.orb-icon {
+  position: absolute;
+  height: 109px;
+  top: 3px;
+}
+
+.orb-disabled {
+  filter: brightness(50%);
+}
+
+.orb-delete {
+  position: absolute;
+  width: 65px;
+  top: -10px;
+  right: -10px;
+  z-index: 15;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.orb-delete:hover {
   transform: scale(1.08);
+}
+
+.orb-tooltip {
+  margin-top: 920px;
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+}
+
+.orb-tooltip.orbs-fade-in {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.25s ease, visibility 0s;
+}
+
+.orb-tooltip-bg {
+  width: 590px;
+  z-index: 11;
+  margin-top: -100px;
+  z-index: 10;
+}
+
+.orb-tooltip-text {
+  position: absolute;
+  top: -70px;
+  font-size: 42px;
+  z-index: 10;
 }
 
 .credits {
   margin-top: 920px;
   position: absolute;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.25s ease, visibility 0s;
+}
+
+.credits.orbs-fade-out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s ease, visibility 0s linear 0.25s;
 }
 
 .credits-bg {
-  margin-left: 4px;
   width: 590px;
   z-index: 11;
 }
@@ -613,6 +737,11 @@ body {
   position: absolute;
 }
 
+.add {
+  position: absolute;
+  margin-left: 220px;
+}
+
 .ability {
   z-index: 1;
   height: 95px;
@@ -660,14 +789,28 @@ body {
   transform-origin: right center;
 }
 
+.info {
+  position: absolute;
+  margin-right: 410px;
+  margin-top: 575px;
+  transform-origin: center center;
+  filter: brightness(50%);
+}
+.history {
+  position: absolute;
+  margin-left: 410px;
+  margin-top: 575px;
+  transform-origin: center center;
+}
+
 .description {
   position: absolute;
-  top: 620px;
+  top: 640px;
   margin-left: 25px;
   width: 980px;
   font-size: 42px;
-  height: 400px;
-  overflow-y: scroll;
+  height: 380px;
+  overflow-y: auto;
 }
 
 /* Contenedor principal */
@@ -714,4 +857,126 @@ body {
   margin-top: -50%;
   margin-left: 50%;
   transform: translate(-50%, -50%);
+}
+
+.orb-filter {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  top: 12px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.orb-filter:hover {
+  transform: scale(1.04);
+}
+
+.filter-bg {
+  height: 108px;
+}
+
+.text-filter {
+  position: absolute;
+  margin-top: 12px;
+  margin-left: -30px;
+}
+
+.filter-all {
+  left: 30px;
+}
+.filter-icon {
+  left: 37px;
+  height: 75px;
+  position: absolute;
+}
+
+.filter-stats {
+  left: 170px;
+}
+
+.filter-ability {
+  left: 565px;
+}
+
+.filter-special {
+  left: 30px;
+  display: none;
+  cursor:default;
+}
+
+.filter-special:hover {
+  transform: scale(1);
+}
+
+.orbs-container {
+  position: absolute;
+  display: grid;
+  grid-template-rows: repeat(2, 384px);
+  grid-auto-flow: column;
+  grid-auto-columns: 336px;
+  margin-top: 135px;
+  left: 224px;
+  max-width: 846px;
+  overflow-x: auto;
+}
+
+.orb-selector {
+  left: 80px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.orb-selector-icon {
+  position: absolute;
+  width: 216px;
+  margin-top: 75px;
+  z-index: 2;
+}
+
+.orb-selector-bg {
+  position: absolute;
+  width: 293px;
+  z-index: 1;
+}
+
+.orb-selector-text {
+  position: absolute;
+  transform-origin: center center;
+  margin-top: 50px;
+  line-height: 1;
+  text-align: center;
+  z-index: 4;
+  width: 135px;
+}
+
+.orb-equip {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 295px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  z-index: 13;
+}
+
+.orb-equip:hover {
+  transform: scale(1.04);
+}
+
+.equip-button {
+  sposition: absolute;
+  width: 301px;
+  smargin-top: 295px;
+  z-index: 3;
+}
+
+.equip-text {
+  position: absolute;
+  stransform-origin: center center;
+  smargin-top: 0px;
+  z-index: 4;
 }
