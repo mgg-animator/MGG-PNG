@@ -4,6 +4,10 @@
   font-stretch: semi-condensed;
 }
 
+.is-hidden {
+  display: none !important;
+}
+
 html, body {
   overflow-x: hidden;
   -webkit-user-drag: none;
@@ -20,12 +24,9 @@ body {
 }
 
 #scale-container {
-  sposition: absolute;
-  stransform-origin: top left;
   flex-direction: column;
   display: flexbox;
   justify-items: center;
-  swidth: 100vw;
 }
 
 .title {
@@ -384,6 +385,11 @@ body {
   top: 0px;
   position: absolute;
   z-index: 10;
+  display: none;
+}
+
+#profil.has-mutant .mutant {
+  display: block;
 }
 
 .mutant-fallback {
@@ -437,6 +443,7 @@ body {
   transform: scale(1.4);
   animation: pulse-brightness 1.2s ease-in-out infinite;
   transition: transform 0.2s ease;
+  z-index: 99;
 }
 .orb-selected:hover {
   transform: scale(1.4);
@@ -470,6 +477,7 @@ body {
   z-index: 15;
   cursor: pointer;
   transition: transform 0.2s ease;
+  z-index: 99;
 }
 
 .orb-delete:hover {
@@ -540,6 +548,11 @@ body {
   margin-left: 443.5px;
   position: absolute;
   z-index: 12;
+  display: none;
+}
+
+.type.is-visible {
+  display: block;
 }
 
 .profil-text {
@@ -547,6 +560,7 @@ body {
   text-align: center;
   top: 80px;
   z-index: 11;
+  display: block;
 }
 
 .profil-genes {
@@ -564,15 +578,27 @@ body {
   position: relative;
 }
 
+.profil-genes.single-gene {
+  justify-content: center;
+}
+
+.profil-genes.single-gene .profil-gen:first-child {
+  display: none;
+}
+
 .versions {
   height: 91.5px;
   width: 576.2px;
   top: 110px;
   justify-content: center;
   position: absolute;
-  display: flex;
+  display: none;
   flex-direction: row;
   z-index: 11;
+}
+
+#profil.has-mutant .versions:not(.is-hidden) {
+  display: flex;
 }
 
 .skin {
@@ -836,14 +862,6 @@ body {
   width: 105px;
 }
 
-/* Icono interior (ahora sin margin-top negativo) */
-.bingo-icons {
-  sheight: 131.8px;
-  swidth: 84.7px;
-  sposition: relative;
-  /* margin-top: -22.5px;  ELIMINADO */
-}
-
 /* Fondo del botón */
 .b-background {
   height: 81px;
@@ -902,7 +920,7 @@ body {
 
 .filter-special {
   left: 30px;
-  display: none;
+  display: flex;
   cursor:default;
 }
 
@@ -968,15 +986,11 @@ body {
 }
 
 .equip-button {
-  sposition: absolute;
   width: 301px;
-  smargin-top: 295px;
   z-index: 3;
 }
 
 .equip-text {
   position: absolute;
-  stransform-origin: center center;
-  smargin-top: 0px;
   z-index: 4;
 }
