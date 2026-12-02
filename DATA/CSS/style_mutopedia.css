@@ -693,8 +693,15 @@ body {
 .attack-gen {
   z-index: 2;
   height: 110px;
-  margin-top: -22px;
-  margin-left: -10px;
+  margin-top: -20px;
+  margin-left: -11px;
+}
+.attack-aoe {
+  position: absolute;
+  z-index: 2;
+  height: 110px;
+  margin-top: -28px;
+  margin-left: 43px;
 }
 .attack-plus {
   z-index: 1;

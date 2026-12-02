@@ -1021,14 +1021,16 @@ function updateProfileStats(code, name, definition, variant = null) {
     const gene = rawGene === "neutre" || rawGene === "neutral" ? "n" : rawGene;
     const safeGene = /^[a-f]$/.test(gene) ? gene : "n";
     const attackImage = attackContainer.querySelector(".attack-gen");
+    const aoeImage = attackContainer.querySelector(".attack-aoe");
     const attackName = attackContainer.querySelector(".attack-name-text");
     const attackValue = attackContainer.querySelector(".attack-count-text");
     const specialBackground = attackContainer.querySelector(".special-bg");
     const plusIcon = attackContainer.querySelector(".attack-plus");
     if (attackImage) {
-      attackImage.src = `../IMG/mutopedia/attack_${safeGene}${attack.aoe ? "_aoe" : ""}.png`;
+      attackImage.src = `../IMG/mutopedia/attack_${safeGene}.png`;
       attackImage.alt = `Gen ${safeGene}`;
     }
+    aoeImage?.classList.toggle("is-hidden", !attack.aoe);
     if (attackName) {
       const attackKey = plusUnlocked ? `${slot}p` : String(slot);
       attackName.textContent =
