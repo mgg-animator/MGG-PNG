@@ -213,13 +213,9 @@ body {
 
 #modal {
   position: fixed;
-  zmargin-top: 47vh;              /* o 50vh, ambos funcionan */
-  zleft: 2%;              /* lo dejas como lo tenías */
-  ztransform: translateY(50vh);  /* desplaza hacia arriba la mitad de su altura */
   z-index: 3;
   background: rgba(0,0,0,0.5);
   width: 100vw;
-  /* elimina height: 0px; porque un modal no debe tener altura cero */
 }
 
 #modal-scale-wrappers {
