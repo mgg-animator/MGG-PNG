@@ -162,6 +162,7 @@ const bingoButtons = [
   { enabled: true, url: "https://s-beta.kobojo.com/mutants/gameconfig/morphology/morphology_2026_mutants.xml?v=2", icon: "../IMG/morphology_2026_mutants.png", name: "Mutantes 2026" },
   { enabled: true, url: "https://s-beta.kobojo.com/mutants/gameconfig/morphology/morphology_2026_events.xml?v=2", icon: "../IMG/morphology_2026_events.png", name: "Eventos 2026" },
   { enabled: false, url: "https://s-beta.kobojo.com/mutants/gameconfig/morphology/morphology_anniversary26.xml?v=2", icon: "../IMG/morpho_hexcity.png", name: "13° Aniversario" },
+  { enabled: true, url: "https://s-beta.kobojo.com/mutants/gameconfig/morphology/morphology_xmas2026.xml?v=2", icon: "../IMG/morphology_winter.png", name: "Invierno 2026" },
   { enabled: true, url: "https://s-beta.kobojo.com/mutants/gameconfig/morphology/morphology_2025_skins.xml?v=2", icon: "../IMG/morphology_2025_skins.png", name: "Skins 2025" },
   { enabled: true, url: "https://s-beta.kobojo.com/mutants/gameconfig/morphology/morphology_2025_mutants.xml?v=2", icon: "../IMG/morphology_2025_mutants.png", name: "Mutantes 2025" },
   { enabled: true, url: "https://s-beta.kobojo.com/mutants/gameconfig/morphology/morphology_2025_events.xml?v=2", icon: "../IMG/morphology_2025_events.png", name: "2025 Eventos" },
