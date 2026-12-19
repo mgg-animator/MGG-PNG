@@ -647,7 +647,7 @@ body {
   height: 130px;
 }
 
-.level-text {
+.level-name {
   font-family: 'Bahnschrift', sans-serif;
   font-size: 45px;
   display: inline-block;
@@ -655,6 +655,27 @@ body {
   text-align: center;
   margin-top: -105px;
   line-height: 1;
+}
+
+.level-text {
+  font-family: 'Bahnschrift', sans-serif;
+  font-size: 45px;
+  display: inline-block;
+  color: #fff;
+  text-align: center;
+  margin-top: 0px;
+  line-height: 1;
+
+}
+
+.level-text[contenteditable="true"],
+.level-text[contenteditable="true"]:focus {
+  outline: none;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  caret-color: #fff;
+  cursor: text;
 }
 
 .info-text {

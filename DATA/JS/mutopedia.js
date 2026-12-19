@@ -1669,23 +1669,7 @@ function initProfileEmpty() {
   document.querySelector(".profil-genes").classList.remove("single-gene");
 }
 
-function changeLevel() {
-  const levelText = document.querySelector(".level-text");
-  if (!levelText) return;
-  const requestedLevel = window.prompt("Ingresa el nuevo nivel:", levelText.dataset.level || "1");
-  if (requestedLevel === null) return;
-  const normalizedLevel = requestedLevel.trim();
-  const level = Number(normalizedLevel);
-  if (!/^\d+$/.test(normalizedLevel) || !Number.isSafeInteger(level) || level < 1) {
-    window.alert("Ingresa un nivel entero mayor que 0.");
-    return;
-  }
-  levelText.dataset.level = String(level);
-  levelText.replaceChildren(
-    document.createTextNode("Niv"),
-    document.createElement("br"),
-    document.createTextNode(String(level))
-  );
+function refreshStatsForCurrentLevel() {
   if (currentMutant && mutantDefinitions[currentMutant]) {
     updateProfileStats(
       currentMutant,
@@ -1696,14 +1680,80 @@ function changeLevel() {
   }
 }
 
+function finishLevelEdit(levelText, commit = true) {
+  if (!levelText.isContentEditable) return;
+
+  const previousLevel = levelText.dataset.level || "1";
+  const requestedLevel = levelText.textContent.trim();
+  const level = Number(requestedLevel);
+  const validLevel = /^\d+$/.test(requestedLevel) &&
+    Number.isSafeInteger(level) &&
+    level >= 1;
+
+  if (commit && requestedLevel && !validLevel) {
+    window.alert("Ingresa un nivel entero mayor que 0.");
+  }
+
+  const nextLevel = commit && validLevel ? String(level) : previousLevel;
+  levelText.dataset.level = nextLevel;
+  levelText.textContent = nextLevel;
+  levelText.removeAttribute("contenteditable");
+  levelText.removeAttribute("inputmode");
+  levelText.removeAttribute("role");
+  levelText.removeAttribute("aria-label");
+
+  if (nextLevel !== previousLevel) refreshStatsForCurrentLevel();
+}
+
+function startLevelEdit(levelText) {
+  if (levelText.isContentEditable) return;
+
+  levelText.setAttribute("contenteditable", "true");
+  levelText.setAttribute("inputmode", "numeric");
+  levelText.setAttribute("role", "textbox");
+  levelText.setAttribute("aria-label", "Nivel del mutante");
+  levelText.textContent = "";
+  levelText.focus();
+
+  const selection = window.getSelection();
+  const range = document.createRange();
+  range.selectNodeContents(levelText);
+  range.collapse(false);
+  if (selection) {
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+}
+
 function initLevelEditor() {
   const levelControl = document.querySelector(".level");
-  if (!levelControl) return;
-  levelControl.addEventListener("click", changeLevel);
+  const levelText = document.querySelector(".level-text");
+  if (!levelControl || !levelText) return;
+
+  levelControl.addEventListener("click", () => startLevelEdit(levelText));
+  levelText.addEventListener("input", () => {
+    const digits = levelText.textContent.replace(/\D/g, "");
+    if (levelText.textContent !== digits) levelText.textContent = digits;
+  });
+  levelText.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      event.stopPropagation();
+      finishLevelEdit(levelText);
+      levelText.blur();
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      finishLevelEdit(levelText, false);
+      levelText.blur();
+    }
+  });
+  levelText.addEventListener("blur", () => finishLevelEdit(levelText));
   levelControl.addEventListener("keydown", event => {
+    if (levelText.isContentEditable) return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      changeLevel();
+      startLevelEdit(levelText);
     }
   });
 }
