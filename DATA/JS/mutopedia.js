@@ -603,9 +603,11 @@ function buildGrid(data) {
   for (let r = 0; r < numRows; r++) {
     const geneh = document.createElement("a");
     geneh.className = "geneh";
-    let iconPath = (lineIcons && lineIcons[r] && lineIcons[r].trim() !== '') 
-      ? lineIcons[r] 
-      : "../IMG/gene_none.png";
+    const hasLineIcon = Boolean(lineIcons?.[r]?.trim());
+    const iconPath = hasLineIcon ? lineIcons[r] : "../IMG/gene_none.png";
+    const backgroundSrc = hasLineIcon
+      ? "https://s-ak.kobojo.com/mutants/assets/mobile/hud/m_m_m/morphology/bg_gene.png"
+      : "../IMG/mutopedia/bg_gene_none.png";
     let iconSrc;
     if (iconPath.startsWith('icon-morpho/')) {
       iconSrc = `https://s-ak.kobojo.com/mutants/assets/${iconPath}`;
@@ -614,7 +616,7 @@ function buildGrid(data) {
     }
     geneh.innerHTML = `
       <div class="geneh-icon">
-        <img class="gh-background" src="https://s-ak.kobojo.com/mutants/assets/mobile/hud/m_m_m/morphology/bg_gene.png">
+        <img class="gh-background" src="${backgroundSrc}">
         <img class="gh-icon" src="${iconSrc}">
       </div>
     `;
@@ -626,9 +628,11 @@ function buildGrid(data) {
     colDiv.className = "column";
     const gene = document.createElement("a");
     gene.className = "gene";
-    let iconPath = (colIcons && colIcons[c] && colIcons[c].trim() !== '') 
-      ? colIcons[c] 
-      : "../IMG/gene_none.png";
+    const hasColIcon = Boolean(colIcons?.[c]?.trim());
+    const iconPath = hasColIcon ? colIcons[c] : "../IMG/gene_none.png";
+    const backgroundSrc = hasColIcon
+      ? "https://s-ak.kobojo.com/mutants/assets/mobile/hud/m_m_m/morphology/bg_gene_v.png"
+      : "../IMG/mutopedia/bg_gene_v_none.png";
     let iconSrc;
     if (iconPath.startsWith('icon-morpho/')) {
       iconSrc = `https://s-ak.kobojo.com/mutants/assets/${iconPath}`;
@@ -637,7 +641,7 @@ function buildGrid(data) {
     }
     gene.innerHTML = `
       <div class="gene-icon">
-        <img class="g-background" src="https://s-ak.kobojo.com/mutants/assets/mobile/hud/m_m_m/morphology/bg_gene_v.png">
+        <img class="g-background" src="${backgroundSrc}">
         <img class="g-gen" src="${iconSrc}">
       </div>
     `;
