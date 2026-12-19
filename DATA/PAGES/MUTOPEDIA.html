@@ -24,7 +24,20 @@
   </div>
 
   <!-- BINGOS -->
-	<div class="bingos" id="bingo-buttons"></div>
+  <div class="bingos-scroll">
+    <div class="bingos" id="bingo-buttons"></div>
+    <div class="bingosScroll-line is-hidden" aria-hidden="true"></div>
+    <div
+      class="bingosScroll-thumb is-hidden"
+      role="scrollbar"
+      aria-controls="bingo-buttons"
+      aria-orientation="horizontal"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      tabindex="0"
+    ></div>
+  </div>
 
   <!-- PARRILLA -->
   <div class="bingo-grid">
@@ -109,7 +122,20 @@
       <span class="text-b life">000</span>
       <span class="text info">Info</span>
       <span class="text history">Historia</span>
-      <span class="text-b description">????</span>
+      <div class="description-scroll">
+        <span class="text-b description" id="mutant-description">????</span>
+        <div class="historyScroll-line" aria-hidden="true"></div>
+        <div
+          class="historytScroll-thumb is-hidden"
+          role="scrollbar"
+          aria-controls="mutant-description"
+          aria-orientation="vertical"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          tabindex="0"
+        ></div>
+      </div>
     </div>
     <div id="orbs-menu" aria-hidden="true">
       <img class="orbs-menu-bg" src="../IMG/mutopedia/orbs_profil.png">
@@ -131,7 +157,19 @@
         <span class="text text-filter">Especiales</span>
       </div>
 
-      <div class="orbs-container">
+      <div class="orb-scroll">
+        <div class="orbs-container" id="orb-list"></div>
+        <div class="bingosScroll-line is-hidden" aria-hidden="true"></div>
+        <div
+          class="bingosScroll-thumb is-hidden"
+          role="scrollbar"
+          aria-controls="orb-list"
+          aria-orientation="horizontal"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          tabindex="0"
+        ></div>
       </div>
 
     </div>

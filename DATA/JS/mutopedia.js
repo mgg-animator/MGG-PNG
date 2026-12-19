@@ -265,6 +265,10 @@ function getGenesFromCode(code) {
   }
 }
 
+function getMutantName(code) {
+  return mutantNames[code] || `Specimen_${code}`;
+}
+
 function formatRewardAmount(amount) {
   if (!amount && amount !== 0) return ' ';
   const num = Number(amount);
@@ -317,16 +321,14 @@ async function loadGameDefinitions(codes) {
     gameDefsLoaded = true;
   }
   codes.forEach(code => {
-    if (!mutantExists[code]) {
-      mutantTypes[code] = "normal";
-      return;
-    }
     const entity = [...gameDefsDoc.querySelectorAll("EntityDescriptor")]
       .find(item => item.getAttribute("id") === `Specimen_${code}`);
     if (!entity) {
+      mutantExists[code] = false;
       mutantTypes[code] = "normal";
       return;
     }
+    mutantExists[code] = true;
     const tags = {};
     entity.querySelectorAll("Tag").forEach(tag => {
       const key = tag.getAttribute("key");
@@ -647,6 +649,7 @@ function buildGrid(data) {
       const code = specimenId.toUpperCase();
       const selector = document.createElement("a");
       selector.className = "selector";
+      selector.classList.add("disabled");
       selector.dataset.code = code;
       if (skin) selector.dataset.skin = skin;
       if (variantType === 'base') {
@@ -692,17 +695,14 @@ function buildGrid(data) {
         } else {
           const thumbnail = selector.querySelector(".m-icon");
           if (thumbnail) thumbnail.src = thumbUrl;
+          selector.classList.remove("disabled");
+          selector.removeAttribute("title");
         }
       });
-      if (!mutantExists[code]) {
-        selector.classList.add('disabled');
-        selector.title = 'Mutante no disponible';
-      } else {
-        selector.addEventListener("click", (e) => {
-          e.preventDefault();
-          selectMutant(selector);
-        });
-      }
+      selector.addEventListener("click", (e) => {
+        e.preventDefault();
+        selectMutant(selector);
+      });
       colDiv.appendChild(selector);
     }
     const rewardV = colRewards && colRewards[c] ? colRewards[c] : null;
@@ -906,7 +906,7 @@ async function loadProfile(code, skin = null, variantType = null, variantValue =
   const genContainer = document.querySelector(".profil-genes");
   genContainer.classList.toggle("single-gene", gen1 === "none");
   document.querySelector("#profil").classList.add("has-mutant");
-  const name = mutantNames[code] || code;
+  const name = getMutantName(code);
   document.querySelector(".profil-text").textContent = name;
   const type = mutantTypes[code] || "normal";
   let variant = null;
@@ -955,6 +955,7 @@ function updateProfileStats(code, name, definition, variant = null) {
   const description = document.querySelector(".description");
   if (description) {
     description.textContent = localisation[`caption_specimen_${code.toLowerCase()}`] || "";
+    updateDescriptionScrollbar();
   }
   const speed = document.querySelector(".speed");
   if (speed) {
@@ -1183,7 +1184,7 @@ function renderOrbDeleteButton(slot) {
     const code = currentMutant;
     const definition = mutantDefinitions[code];
     if (code && definition) {
-      updateProfileStats(code, mutantNames[code] || code, definition, selectedVariant);
+      updateProfileStats(code, getMutantName(code), definition, selectedVariant);
     }
   };
   deleteButton.addEventListener("click", removeEquippedOrb);
@@ -1417,7 +1418,7 @@ function renderOrbSelectors(slotKind, definition) {
       const code = currentMutant;
       const definition = mutantDefinitions[code];
       if (code && definition) {
-        updateProfileStats(code, mutantNames[code] || code, definition, selectedVariant);
+        updateProfileStats(code, getMutantName(code), definition, selectedVariant);
       }
     });
     equip.addEventListener("keydown", event => {
@@ -1429,6 +1430,7 @@ function renderOrbSelectors(slotKind, definition) {
     selector.append(name, icon, background, equip);
     container.appendChild(selector);
   });
+  updateOrbScrollbar();
 }
 
 function renderOrbSlots(slots, code) {
@@ -1641,7 +1643,7 @@ async function toggleVariant(variant, el, code) {
     selectedVariant = null;
     el.querySelector(".skin-background").src = "https://s-ak.kobojo.com/mutants/assets/mobile/hud/mutopedia/btn_black.png";
     updateProfileType(code, mutantTypes[code] || "normal", null);
-    updateProfileStats(code, mutantNames[code] || code, mutantDefinitions[code]);
+    updateProfileStats(code, getMutantName(code), mutantDefinitions[code]);
     await loadMutantImage(code, null, requestId);
     return;
   }
@@ -1651,7 +1653,7 @@ async function toggleVariant(variant, el, code) {
   });
   el.querySelector(".skin-background").src = "https://s-ak.kobojo.com/mutants/assets/mobile/hud/mutopedia/btn_white.png";
   updateProfileType(code, mutantTypes[code] || "normal", variant);
-  updateProfileStats(code, mutantNames[code] || code, mutantDefinitions[code], variant);
+  updateProfileStats(code, getMutantName(code), mutantDefinitions[code], variant);
   if (variant.type === 'base') {
     await loadMutantImage(code, variant, requestId);
   } else if (variant.type === 'skin') {
@@ -1687,7 +1689,7 @@ function changeLevel() {
   if (currentMutant && mutantDefinitions[currentMutant]) {
     updateProfileStats(
       currentMutant,
-      mutantNames[currentMutant] || currentMutant,
+      getMutantName(currentMutant),
       mutantDefinitions[currentMutant],
       selectedVariant
     );
@@ -1704,6 +1706,231 @@ function initLevelEditor() {
       changeLevel();
     }
   });
+}
+
+function updateDescriptionScrollbar() {
+  const description = document.querySelector(".description");
+  const track = document.querySelector(".historyScroll-line");
+  const thumb = document.querySelector(".historytScroll-thumb");
+  if (!description || !track || !thumb) return;
+
+  const maxScroll = description.scrollHeight - description.clientHeight;
+  const canScroll = maxScroll > 1;
+  track.classList.toggle("is-hidden", !canScroll);
+  thumb.classList.toggle("is-hidden", !canScroll);
+  if (!canScroll) {
+    description.scrollTop = 0;
+    thumb.setAttribute("aria-valuenow", "0");
+    thumb.style.top = "0px";
+    return;
+  }
+
+  const trackHeight = track.clientHeight;
+  const thumbHeight = Math.min(
+    trackHeight,
+    Math.max(Math.min(45, trackHeight), trackHeight * description.clientHeight / description.scrollHeight)
+  );
+  thumb.style.height = `${thumbHeight}px`;
+  const scrollProgress = description.scrollTop / maxScroll;
+  const thumbTravel = Math.max(0, trackHeight - thumb.offsetHeight);
+  thumb.style.top = `${scrollProgress * thumbTravel}px`;
+  thumb.setAttribute("aria-valuenow", String(Math.round(scrollProgress * 100)));
+}
+
+function updateHorizontalScrollbar(container, track, thumb) {
+  if (!container || !track || !thumb) return;
+  const maxScroll = container.scrollWidth - container.clientWidth;
+  const canScroll = maxScroll > 1;
+  track.classList.toggle("is-hidden", !canScroll);
+  thumb.classList.toggle("is-hidden", !canScroll);
+  if (!canScroll) {
+    container.scrollLeft = 0;
+    thumb.setAttribute("aria-valuenow", "0");
+    thumb.style.left = `${track.offsetLeft}px`;
+    return;
+  }
+
+  const trackWidth = track.clientWidth;
+  const thumbWidth = Math.min(
+    trackWidth,
+    Math.max(Math.min(45, trackWidth), trackWidth * container.clientWidth / container.scrollWidth)
+  );
+  thumb.style.width = `${thumbWidth}px`;
+  const scrollProgress = container.scrollLeft / maxScroll;
+  const thumbTravel = Math.max(0, trackWidth - thumb.offsetWidth);
+  thumb.style.left = `${track.offsetLeft + scrollProgress * thumbTravel}px`;
+  thumb.setAttribute("aria-valuenow", String(Math.round(scrollProgress * 100)));
+}
+
+function initHorizontalScrollbar(container, track, thumb) {
+  if (!container || !track || !thumb) return;
+  const update = () => updateHorizontalScrollbar(container, track, thumb);
+  container.addEventListener("scroll", update);
+  container.addEventListener("wheel", event => {
+    if (container.scrollWidth <= container.clientWidth) return;
+    const delta = event.deltaX || event.deltaY;
+    if (!delta) return;
+    event.preventDefault();
+    container.scrollLeft += delta;
+  }, { passive: false });
+
+  let dragOffset = null;
+  thumb.addEventListener("pointerdown", event => {
+    if (container.scrollWidth <= container.clientWidth) return;
+    event.preventDefault();
+    dragOffset = event.clientX - thumb.getBoundingClientRect().left;
+    thumb.setPointerCapture(event.pointerId);
+  });
+  thumb.addEventListener("pointermove", event => {
+    if (dragOffset === null) return;
+    const trackRect = track.getBoundingClientRect();
+    const thumbRect = thumb.getBoundingClientRect();
+    const thumbTravel = trackRect.width - thumbRect.width;
+    if (thumbTravel <= 0) return;
+    const progress = Math.max(0, Math.min(
+      1,
+      (event.clientX - trackRect.left - dragOffset) / thumbTravel
+    ));
+    container.scrollLeft = progress * (container.scrollWidth - container.clientWidth);
+  });
+  const stopDragging = () => {
+    dragOffset = null;
+  };
+  thumb.addEventListener("pointerup", stopDragging);
+  thumb.addEventListener("pointercancel", stopDragging);
+  thumb.addEventListener("lostpointercapture", stopDragging);
+  thumb.addEventListener("keydown", event => {
+    const pageStep = container.clientWidth;
+    const keySteps = {
+      ArrowRight: 40,
+      ArrowLeft: -40,
+      PageDown: pageStep,
+      PageUp: -pageStep,
+      Home: -container.scrollLeft,
+      End: container.scrollWidth - container.clientWidth - container.scrollLeft
+    };
+    if (!(event.key in keySteps)) return;
+    event.preventDefault();
+    container.scrollLeft += keySteps[event.key];
+  });
+  window.addEventListener("resize", update);
+  update();
+}
+
+function initBingoScrollbar() {
+  const container = document.getElementById("bingo-buttons");
+  const wrapper = document.querySelector(".bingos-scroll");
+  if (!container || !wrapper) return;
+  initHorizontalScrollbar(
+    container,
+    wrapper.querySelector(".bingosScroll-line"),
+    wrapper.querySelector(".bingosScroll-thumb")
+  );
+}
+
+function initOrbScrollbar() {
+  const container = document.getElementById("orb-list");
+  const wrapper = document.querySelector(".orb-scroll");
+  if (!container || !wrapper) return;
+  initHorizontalScrollbar(
+    container,
+    wrapper.querySelector(".bingosScroll-line"),
+    wrapper.querySelector(".bingosScroll-thumb")
+  );
+}
+
+function updateOrbScrollbar() {
+  const container = document.getElementById("orb-list");
+  const wrapper = document.querySelector(".orb-scroll");
+  if (!container || !wrapper) return;
+  updateHorizontalScrollbar(
+    container,
+    wrapper.querySelector(".bingosScroll-line"),
+    wrapper.querySelector(".bingosScroll-thumb")
+  );
+}
+
+function initDescriptionScrollbar() {
+  const wrapper = document.querySelector(".description-scroll");
+  const description = document.querySelector(".description");
+  const track = wrapper?.querySelector(".historyScroll-line");
+  const thumb = wrapper?.querySelector(".historytScroll-thumb");
+  if (!wrapper || !description || !track || !thumb) return;
+
+  const descriptionStyle = getComputedStyle(description);
+  const descriptionWidth = description.offsetWidth;
+  const descriptionHeight = description.offsetHeight;
+  wrapper.style.position = "absolute";
+  wrapper.style.top = descriptionStyle.top;
+  wrapper.style.left = "auto";
+  wrapper.style.right = "auto";
+  wrapper.style.marginLeft = descriptionStyle.marginLeft;
+  wrapper.style.width = `${descriptionWidth}px`;
+  wrapper.style.height = `${descriptionHeight}px`;
+
+  description.style.top = "0";
+  description.style.left = "0";
+  description.style.margin = "0";
+  description.style.width = "100%";
+  description.style.height = "100%";
+  description.style.paddingRight = "40px";
+  description.style.boxSizing = "border-box";
+  description.style.overflow = "hidden";
+
+  track.style.backgroundImage = 'url("../IMG/mutopedia/scroll_line_vertical.png")';
+  track.style.backgroundRepeat = "no-repeat";
+  track.style.backgroundPosition = "center";
+  track.style.backgroundSize = "100% 100%";
+  thumb.style.touchAction = "none";
+
+  description.addEventListener("scroll", updateDescriptionScrollbar);
+  description.addEventListener("wheel", event => {
+    if (description.scrollHeight <= description.clientHeight) return;
+    event.preventDefault();
+    description.scrollTop += event.deltaY;
+  }, { passive: false });
+
+  let dragOffset = null;
+  thumb.addEventListener("pointerdown", event => {
+    if (description.scrollHeight <= description.clientHeight) return;
+    event.preventDefault();
+    dragOffset = event.clientY - thumb.getBoundingClientRect().top;
+    thumb.setPointerCapture(event.pointerId);
+  });
+  thumb.addEventListener("pointermove", event => {
+    if (dragOffset === null) return;
+    const trackRect = track.getBoundingClientRect();
+    const thumbRect = thumb.getBoundingClientRect();
+    const thumbTravel = trackRect.height - thumbRect.height;
+    if (thumbTravel <= 0) return;
+    const progress = Math.max(0, Math.min(
+      1,
+      (event.clientY - trackRect.top - dragOffset) / thumbTravel
+    ));
+    description.scrollTop = progress * (description.scrollHeight - description.clientHeight);
+  });
+  const stopDragging = () => {
+    dragOffset = null;
+  };
+  thumb.addEventListener("pointerup", stopDragging);
+  thumb.addEventListener("pointercancel", stopDragging);
+  thumb.addEventListener("lostpointercapture", stopDragging);
+  thumb.addEventListener("keydown", event => {
+    const pageStep = description.clientHeight;
+    const keySteps = {
+      ArrowDown: 40,
+      ArrowUp: -40,
+      PageDown: pageStep,
+      PageUp: -pageStep,
+      Home: -description.scrollTop,
+      End: description.scrollHeight - description.clientHeight - description.scrollTop
+    };
+    if (!(event.key in keySteps)) return;
+    event.preventDefault();
+    description.scrollTop += keySteps[event.key];
+  });
+
+  updateDescriptionScrollbar();
 }
 
 function addGlowToSelector(selector) {
@@ -1731,10 +1958,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   console.log("Inicializando...");
   initProfileEmpty();
   initLevelEditor();
+  initDescriptionScrollbar();
   initOrbsMenu();
+  initOrbScrollbar();
   await preloadAllMutants();
   await loadGachaTags();
   renderBingoButtons();
+  initBingoScrollbar();
   document.querySelectorAll('#bingo-buttons .bingo-selector').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
