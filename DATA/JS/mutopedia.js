@@ -771,6 +771,8 @@ function selectMutant(selector) {
   const variantType = selector.dataset.variantType || null;
   const variantValue = selector.dataset.variantValue ? parseInt(selector.dataset.variantValue) : null;
   loadProfile(code, skin, variantType, variantValue, requestId);
+  const pageHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+  window.scrollTo({ top: pageHeight, behavior: "smooth" });
 }
 
 async function selectBingo(bingoUrl, force = false) {
