@@ -462,6 +462,7 @@ const specialSkins = [
   { specimen: "FE_13", skins: "seasons", basic: false },
   { specimen: "AF_10", skins: "purgatory", basic: true },
   { specimen: "DD_05", skins: "spring", basic: true },
+  { specimen: "AD_10", skins: "winter", basic: true },
   { specimen: "EE_01", skins: "boss", basic: true },
   { specimen: "DC_01", skins: "boss", basic: true },
   { specimen: "BA_01", skins: "boss", basic: true },
@@ -625,7 +626,7 @@ function buildGrid(data) {
   container.appendChild(firstCol);
   for (let c = 0; c < numCols; c++) {
     const colDiv = document.createElement("div");
-    colDiv.className = "column";
+    colDiv.className = c === numCols - 1 ? "column last-column" : "column";
     const gene = document.createElement("a");
     gene.className = "gene";
     const hasColIcon = Boolean(colIcons?.[c]?.trim());
@@ -717,7 +718,7 @@ function buildGrid(data) {
     const vIconHTML = rewardV ? buildRewardIcon(rewardV, "rv-icon") : `<img class="rv-icon is-hidden" src="">`;
     rewardv.innerHTML = `
       <div class="rewardv-icon">
-        <img class="rv-background" src="https://s-ak.kobojo.com/mutants/assets/mobile/hud/m_m_m/morphology/bg_reward_v.png">
+        <img class="rv-background" src="${rewardV ? "https://s-ak.kobojo.com/mutants/assets/mobile/hud/m_m_m/morphology/bg_reward_v.png" : "../IMG/mutopedia/bg_reward_v_none.png"}">
         ${vIconHTML}
         <span class="text rv-text">${vAmount}</span>
       </div>
@@ -736,7 +737,7 @@ function buildGrid(data) {
     const hIconHTML = reward ? buildRewardIcon(reward, "rh-icon") : `<img class="rh-icon is-hidden" src="">`;
     rewardh.innerHTML = `
       <div class="rewardh-icon">
-        <img class="rh-background" src="https://s-ak.kobojo.com/mutants/assets/mobile/hud/m_m_m/morphology/bg_reward.png">
+        <img class="rh-background" src="${reward ? "https://s-ak.kobojo.com/mutants/assets/mobile/hud/m_m_m/morphology/bg_reward.png" : "../IMG/mutopedia/bg_reward_none.png"}">
         ${hIconHTML}
         <span class="text rh-text">${hAmount}</span>
       </div>
@@ -749,7 +750,7 @@ function buildGrid(data) {
   const spIconHTML = specialReward ? buildRewardIcon(specialReward, "r-icon") : `<img class="r-icon is-hidden" src="">`;
   special.innerHTML = `
     <div class="reward-icon">
-      <img class="r-background" src="https://s-ak.kobojo.com/mutants/assets/mobile/hud/m_m_m/morphology/bg_reward_final.png">
+      <img class="r-background" src="${specialReward ? "https://s-ak.kobojo.com/mutants/assets/mobile/hud/m_m_m/morphology/bg_reward_final.png" : "../IMG/mutopedia/bg_reward_final_none.png"}">
       ${spIconHTML}
       <span class="text r-text">${spAmount}</span>
     </div>
@@ -1882,6 +1883,49 @@ function initBingoScrollbar() {
     wrapper.querySelector(".bingosScroll-line"),
     wrapper.querySelector(".bingosScroll-thumb")
   );
+
+  let activePointerId = null;
+  let startX = 0;
+  let startingScrollLeft = 0;
+  let isDragging = false;
+  let suppressClick = false;
+
+  container.addEventListener("dragstart", event => event.preventDefault());
+  container.addEventListener("pointerdown", event => {
+    if (event.button !== 0 || event.isPrimary === false) return;
+    activePointerId = event.pointerId;
+    startX = event.clientX;
+    startingScrollLeft = container.scrollLeft;
+    isDragging = false;
+    suppressClick = false;
+  });
+
+  document.addEventListener("pointermove", event => {
+    if (event.pointerId !== activePointerId) return;
+    const deltaX = event.clientX - startX;
+    if (!isDragging && Math.abs(deltaX) < 5) return;
+    isDragging = true;
+    container.classList.add("is-dragging");
+    container.scrollLeft = startingScrollLeft - deltaX;
+    event.preventDefault();
+  }, { passive: false });
+
+  const stopDragging = event => {
+    if (event.pointerId !== activePointerId) return;
+    suppressClick = isDragging && event.type === "pointerup";
+    activePointerId = null;
+    isDragging = false;
+    container.classList.remove("is-dragging");
+  };
+  document.addEventListener("pointerup", stopDragging);
+  document.addEventListener("pointercancel", stopDragging);
+
+  container.addEventListener("click", event => {
+    if (!suppressClick) return;
+    suppressClick = false;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
 }
 
 function initOrbScrollbar() {

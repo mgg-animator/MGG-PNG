@@ -102,6 +102,10 @@ body {
   background-position: center center;
   background-repeat: no-repeat;
 }
+.last-column {
+  position: relative;
+  z-index: 1;
+}
 .no-column {
   height: 1016px;
   width: 151px;
@@ -890,6 +894,19 @@ body {
   overflow-y: hidden;
   scrollbar-width: none;
   -ms-overflow-style: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.bingos.is-dragging,
+.bingos.is-dragging .bingo-selector {
+  cursor: grabbing;
+}
+
+.bingos.is-dragging {
+  scroll-snap-type: none;
 }
 
 .bingos::-webkit-scrollbar {
