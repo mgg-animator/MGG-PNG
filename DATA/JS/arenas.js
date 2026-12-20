@@ -17,7 +17,6 @@ document.addEventListener("DOMContentLoaded", () => {
       console.warn(`No se encontró un span antes de #${containerId}`);
       return;
     }
-
     const nameElements = container.querySelectorAll(".name");
     if (nameElements.length === 0) return;
     const fragment = document.createDocumentFragment();

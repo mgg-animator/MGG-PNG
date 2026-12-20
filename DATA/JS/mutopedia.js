@@ -1806,7 +1806,6 @@ function updateHorizontalScrollbar(container, track, thumb) {
     thumb.style.left = `${track.offsetLeft}px`;
     return;
   }
-
   const trackWidth = track.clientWidth;
   const thumbWidth = Math.min(
     trackWidth,
@@ -1830,7 +1829,6 @@ function initHorizontalScrollbar(container, track, thumb) {
     event.preventDefault();
     container.scrollLeft += delta;
   }, { passive: false });
-
   let dragOffset = null;
   thumb.addEventListener("pointerdown", event => {
     if (container.scrollWidth <= container.clientWidth) return;
@@ -1883,13 +1881,11 @@ function initBingoScrollbar() {
     wrapper.querySelector(".bingosScroll-line"),
     wrapper.querySelector(".bingosScroll-thumb")
   );
-
   let activePointerId = null;
   let startX = 0;
   let startingScrollLeft = 0;
   let isDragging = false;
   let suppressClick = false;
-
   container.addEventListener("dragstart", event => event.preventDefault());
   container.addEventListener("pointerdown", event => {
     if (event.button !== 0 || event.isPrimary === false) return;
@@ -1899,7 +1895,6 @@ function initBingoScrollbar() {
     isDragging = false;
     suppressClick = false;
   });
-
   document.addEventListener("pointermove", event => {
     if (event.pointerId !== activePointerId) return;
     const deltaX = event.clientX - startX;
@@ -1909,7 +1904,6 @@ function initBingoScrollbar() {
     container.scrollLeft = startingScrollLeft - deltaX;
     event.preventDefault();
   }, { passive: false });
-
   const stopDragging = event => {
     if (event.pointerId !== activePointerId) return;
     suppressClick = isDragging && event.type === "pointerup";
@@ -1919,7 +1913,6 @@ function initBingoScrollbar() {
   };
   document.addEventListener("pointerup", stopDragging);
   document.addEventListener("pointercancel", stopDragging);
-
   container.addEventListener("click", event => {
     if (!suppressClick) return;
     suppressClick = false;
@@ -1956,7 +1949,6 @@ function initDescriptionScrollbar() {
   const track = wrapper?.querySelector(".historyScroll-line");
   const thumb = wrapper?.querySelector(".historytScroll-thumb");
   if (!wrapper || !description || !track || !thumb) return;
-
   const descriptionStyle = getComputedStyle(description);
   const descriptionWidth = description.offsetWidth;
   const descriptionHeight = description.offsetHeight;
@@ -1967,7 +1959,6 @@ function initDescriptionScrollbar() {
   wrapper.style.marginLeft = descriptionStyle.marginLeft;
   wrapper.style.width = `${descriptionWidth}px`;
   wrapper.style.height = `${descriptionHeight}px`;
-
   description.style.top = "0";
   description.style.left = "0";
   description.style.margin = "0";
@@ -1976,20 +1967,17 @@ function initDescriptionScrollbar() {
   description.style.paddingRight = "40px";
   description.style.boxSizing = "border-box";
   description.style.overflow = "hidden";
-
   track.style.backgroundImage = 'url("../IMG/mutopedia/scroll_line_vertical.png")';
   track.style.backgroundRepeat = "no-repeat";
   track.style.backgroundPosition = "center";
   track.style.backgroundSize = "100% 100%";
   thumb.style.touchAction = "none";
-
   description.addEventListener("scroll", updateDescriptionScrollbar);
   description.addEventListener("wheel", event => {
     if (description.scrollHeight <= description.clientHeight) return;
     event.preventDefault();
     description.scrollTop += event.deltaY;
   }, { passive: false });
-
   let dragOffset = null;
   thumb.addEventListener("pointerdown", event => {
     if (description.scrollHeight <= description.clientHeight) return;

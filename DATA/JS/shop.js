@@ -35,7 +35,6 @@ function formatAmount(amount) {
   if (!Number.isFinite(value)) {
     return amount;
   }
-
   return new Intl.NumberFormat("en-US", {
     maximumFractionDigits: 2
   }).format(value).replace(/,/g, " ");
@@ -70,7 +69,6 @@ function getItemPicture(item) {
   if (!picture) {
     return "";
   }
-
   picture = picture.replace(/\$\$/g, "-es");
   if (picture.toLowerCase().startsWith("specimen")) {
     const firstArticle = item.getElementsByTagName("ArticleItem")[0];
@@ -83,14 +81,12 @@ function getItemPicture(item) {
       }
     }
   }
-
   return picture.toLowerCase();
 }
 
 function createItemCard(item, localisation) {
   const card = document.createElement("div");
   card.className = "shop-item";
-
   const itemName = item.getAttribute("itemId");
   const displayName = getLocalizedValue(localisation, itemName)
     || getLocalizedValue(localisation, `${itemName}_payment_text`)
@@ -102,7 +98,6 @@ function createItemCard(item, localisation) {
       ? `${ASSET_BASE_URL}hud/shop/fx_item_hc_${background}.png`
       : DEFAULT_BACKGROUND_URL
   ));
-
   const picture = getItemPicture(item);
   if (picture) {
     card.append(createImage(
@@ -110,7 +105,6 @@ function createItemCard(item, localisation) {
       `${ASSET_BASE_URL}thumbnails/${picture}.png`,
       itemName
     ));
-
     if (picture.startsWith("specimen")) {
       const article = item.getElementsByTagName("ArticleItem")[0];
       const typeId = article?.getAttribute("typeId") || "";
@@ -123,7 +117,6 @@ function createItemCard(item, localisation) {
       }
     }
   }
-
   const offerTag = item.getAttribute("offerTag") || item.getAttribute("offertag");
   if (offerTag) {
     card.append(createImage(
@@ -131,12 +124,10 @@ function createItemCard(item, localisation) {
       `${ASSET_BASE_URL}offertags/${offerTag.replace(/\$\$/g, "-es")}.png`
     ));
   }
-
   const cost = item.getElementsByTagName("Cost")[0];
   const realPrices = Array.from(item.getElementsByTagName("RealPrices"));
   const realPrice = realPrices.find(price => price.getAttribute("Currency") === "USD")
     || realPrices.find(price => price.getAttribute("Currency") === "EUR");
-
   let price = "";
   let priceClass = "price";
   let priceBar = "";
@@ -150,23 +141,19 @@ function createItemCard(item, localisation) {
     priceClass = "price_rc";
     priceBar = PRICE_BAR_URLS.realcurrency;
   }
-
   if (priceBar) {
     card.append(createImage("item-priceBar", priceBar));
   }
-
   const nameElement = document.createElement("span");
   nameElement.className = "item-name";
   appendLocalizedText(nameElement, displayName);
   card.append(nameElement);
-
   if (price) {
     const priceElement = document.createElement("span");
     priceElement.className = priceClass === "price_rc" ? "item-price_rc" : "item-price";
     priceElement.textContent = price;
     card.append(priceElement);
   }
-
   const allowedPurchases = getTagValue(item, "purchasesAllowed");
   const extraElement = document.createElement("span");
   extraElement.className = "item-extra";
@@ -174,12 +161,10 @@ function createItemCard(item, localisation) {
     ? `${allowedPurchases} ${allowedPurchases === "1" ? "compra" : "compras"}`
     : "Compras Ilimitadas";
   card.append(extraElement);
-
   const infoButton = createImage("item-info", "../IMG/btn_info.png", "Mostrar contenido");
   infoButton.tabIndex = 0;
   infoButton.setAttribute("role", "button");
   card.append(infoButton);
-
   const content = document.createElement("div");
   content.className = "shop-item-content hidden";
   const contentId = `shop-item-content-${itemName.replace(/[^a-zA-Z0-9_-]/g, "-")}-${createItemCard.nextId++}`;
@@ -188,7 +173,6 @@ function createItemCard(item, localisation) {
   infoButton.setAttribute("aria-expanded", "false");
   appendItemContent(content, item, localisation);
   card.append(content);
-
   return card;
 }
 
@@ -207,13 +191,11 @@ function getArticleTagValue(article, key) {
 function createArticleObject(article) {
   const object = document.createElement("div");
   object.className = "object";
-
   const typeId = (article.getAttribute("typeId") || "").trim();
   const normalizedType = typeId.toLowerCase();
   const isSpecimen = normalizedType.startsWith("specimen");
   const skin = getArticleTagValue(article, "skin").toLowerCase();
   let thumbnailUrl = "";
-
   if (normalizedType === "hardcurrency" || normalizedType === "softcurrency") {
     thumbnailUrl = `../IMG/${normalizedType}.png`;
   } else if (typeId) {
@@ -225,15 +207,12 @@ function createArticleObject(article) {
       thumbnailUrl = `${ASSET_BASE_URL}${thumbnailPath}_${skin}.png`;
     }
   }
-
   if (thumbnailUrl) {
     object.append(createImage("thumbnail", thumbnailUrl, typeId));
   }
-
   if (isSpecimen && skin && !Object.prototype.hasOwnProperty.call(SKIN_STARS, skin)) {
     object.append(createImage("skin", `../IMG/icon_${skin}.png`, skin));
   }
-
   if (isSpecimen) {
     const starValue = getArticleTagValue(article, "star")
       || getArticleTagValue(article, "stars")
@@ -243,7 +222,6 @@ function createArticleObject(article) {
       object.append(createImage("star", `../IMG/star_${starSkin}.png`, `${starSkin} star`));
     }
   }
-
   const amount = article.getAttribute("amount");
   if (amount && Number(amount) !== 1) {
     const amountElement = document.createElement("span");
@@ -251,7 +229,6 @@ function createArticleObject(article) {
     amountElement.textContent = `x${formatAmount(amount)}`;
     object.append(amountElement);
   }
-
   return object;
 }
 
@@ -261,7 +238,6 @@ function getArticleGroups(item) {
   if (!hasOptions) {
     return articles.length ? [{ option: "", articles }] : [];
   }
-
   const groups = new Map();
   articles.forEach((article, index) => {
     const option = getArticleTagValue(article, "option");
@@ -305,20 +281,17 @@ function appendItemContent(content, item, localisation) {
     );
     content.append(description);
   }
-
   const groups = getArticleGroups(item);
   const { weights, total } = getGroupWeights(item, groups);
   groups.forEach((group, groupIndex) => {
     const groupElement = document.createElement("div");
     groupElement.className = "item";
-
     group.articles.forEach((article, articleIndex) => {
       if (articleIndex > 0) {
         groupElement.append(createImage("plus", "../IMG/plus.png", "más"));
       }
       groupElement.append(createArticleObject(article));
     });
-
     const chance = document.createElement("span");
     chance.className = "chance";
     const percentage = groups.length === 1 && !group.option
@@ -339,7 +312,6 @@ async function loadShopItems() {
   if (!shopBlock) {
     throw new Error("No se encontró el contenedor de la tienda.");
   }
-
   const [xmlText, localisationText] = await Promise.all([
     fetchText(SHOP_ITEMS_URL, "shopitems.xml"),
     fetchText(LOCALISATION_URL, "localisation_es.txt")
@@ -348,7 +320,6 @@ async function loadShopItems() {
   if (xml.querySelector("parsererror")) {
     throw new Error("shopitems.xml no contiene XML válido.");
   }
-
   const localisation = parseLocalisation(localisationText);
   const items = Array.from(xml.getElementsByTagName("ShopItem"))
     .filter(item => (item.getAttribute("hidden") || "").toLowerCase() !== "true");
@@ -356,7 +327,6 @@ async function loadShopItems() {
   for (const item of items) {
     fragment.append(createItemCard(item, localisation));
   }
-
   shopBlock.replaceChildren(fragment);
   shopBlock.addEventListener("click", event => {
     const infoButton = event.target.closest?.(".item-info");
@@ -396,7 +366,6 @@ function parseLocalisation(text) {
     if (separator < 0) {
       continue;
     }
-
     const key = line.slice(0, separator).trim();
     const value = line.slice(separator + 1).trim();
     if (key && value) {

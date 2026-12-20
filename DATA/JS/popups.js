@@ -39,7 +39,6 @@ document.addEventListener('DOMContentLoaded', function () {
     console.warn('No se encontró el contenedor .popup-block');
     return;
   }
-
   fetch(xmlUrl)
     .then(response => {
       if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
