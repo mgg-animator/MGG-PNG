@@ -8,39 +8,106 @@
   display: none !important;
 }
 
-html, body {
+html {
   overflow-x: hidden;
   -webkit-user-drag: none;
 }
 
-body {
+html::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
   background-image: url(../IMG/background.png);
   background-size: cover;
-  background-position: center center;
+  background-position: left center;
   background-repeat: no-repeat;
-  background-attachment: fixed;
+}
+
+body {
   zoom: 0.5;
+  margin: 0;
+  width: 200vw;
   -webkit-user-drag: none;
 }
 
-#scale-container {
-  flex-direction: column;
-  display: flexbox;
+#header {
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+  align-items: center;
+  display: flex;
+}
+
+.header-bg {
+  width: 100%;
+}
+
+.header-btn {
+  position: absolute;
+  justify-content: center;
+  align-items: center;
+  display: flex;
+  margin-top: -25px;
+  transition: transform 0.2s ease;
+  cursor: pointer;
+}
+.header-btn:hover {
+  transform: scale(1.08);
+}
+
+.header-btn-name {
+  position: absolute;
+  text-align: center;
+  display: block;
+  top: 35px;
+}
+
+#header-btn-bingo {
+  margin-left: -700px;
+}
+#header-btn-stats {
+  margin-left: 700px;
+}
+
+.header-btn-bg {
+  width: 350px;
+}
+
+.header-icon {
+  position: absolute;
+  justify-content: center;
+  align-items: center;
+  display: flex;
+  margin-top: -25px;
+  margin-left: -1250px;
+}
+
+.header-icon-icon {
+  position: absolute;
+  height: 90px;
+}
+
+.header-icon-bg {
+  height: 90px;
+}
+
+.page {
+  width: 100%;
   justify-items: center;
 }
 
-.title {
-  position: absolute;
-  top: 50px;
-}
 .title-bg {
-  display: block;
-  top: 100px;
+  margin-top: 50px;
 }
 
 .text-title {
   position: absolute;
-  top: 25%;
+  margin-top: 50px;
   left: 50%;
   transform: translate(-50%, -50%) skewX(-15deg) scale(3.6, 5.4);
   transform-origin: center center;
@@ -62,7 +129,8 @@ body {
   flex-direction: column;
   align-items: center;
   overflow: hidden;
-  width: 1300px
+  width: 1300px;
+  margin-top: -15px;
 }
 
 
@@ -323,18 +391,18 @@ body {
 
 .mutopedia-title-bg {
   display: block;
-  top: 100px;
+  margin-top: 20px;
   width: 1100px;
 }
 
 .title-mutopedia {
   position: absolute;
-  margin-top: 50px;
+  margin-top: -10px;
 }
 
 #mutopedia {
   width: 1690px;
-  margin-top: 135px;
+  margin-top: 95px;
   display: flex;
   flex-direction: row;
   position: absolute;
@@ -877,7 +945,7 @@ body {
   width: 100%;
   max-width: 1100px;
   height: 110px;
-  margin-top: 100px;
+  margin-top: -15px;
 }
 
 .bingos {
@@ -916,7 +984,7 @@ body {
 .bingosScroll-line {
   position: absolute;
   left: 12px;
-  bottom: 12px;
+  bottom: 22px;
   width: calc(100% - 24px);
   height: 5px;
   pointer-events: none;
@@ -927,7 +995,7 @@ body {
 .bingosScroll-thumb {
   position: absolute;
   left: 12px;
-  bottom: 0;
+  bottom: 10px;
   width: 45px;
   height: 25px;
   cursor: grab;

@@ -8,21 +8,36 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body>
-	<div id="overlay" class="hidden"></div>
-	<div id="modal" class="hidden">
-		<div id="modal-scale-wrapper">
-			<div id="modal-content"></div>
-		</div>
-	</div>
 
-<div id="scale-container">
+<div id="header">
+  <div class="header-icon">
+    <img class="header-icon-icon" src="../IMG/mutopedia/icon_bingo.png">
+    <img class="header-icon-bg" src="../IMG/mutopedia/bar_icon.png">
+  </div>
+  <div class="header-btn" id="header-btn-bingo">
+    <img class="header-btn-bg" src="../IMG/mutopedia/bar_on.png">
+    <span class="text header-btn-name">Mutant Bingo</span>
+  </div>
+  <div class="header-btn" id="header-btn-mutopedia">
+    <img class="header-btn-bg" src="../IMG/mutopedia/bar_off.png">
+    <span class="text header-btn-name">Mutopedia</span>
+  </div>
+  <div class="header-btn" id="header-btn-stats">
+    <img class="header-btn-bg" src="../IMG/mutopedia/bar_off.png">
+    <span class="text header-btn-name">Mutant Stats</span>
+  </div>
+  <img class="header-bg" src="../IMG/mutopedia/header_bar.png">
+</div>
 
+<div class="page is-hidden" id="page-mutopedia">
+</div>
+
+<div class="page" id="page-bingo">
   <!-- TITULO -->
   <div class="title">
     <span class="text-title"></span>
     <img class="title-bg" src="../IMG/mutopedia/title_bg.png">
   </div>
-
   <!-- BINGOS -->
   <div class="bingos-scroll">
     <div class="bingos" id="bingo-buttons"></div>
@@ -38,18 +53,18 @@
       tabindex="0"
     ></div>
   </div>
-
   <!-- PARRILLA -->
   <div class="bingo-grid">
     <div id="bingo"></div>
   </div>
+</div>
 
+<div class="page is-hidden" id="page-stats">
     <!-- TITULO -->
   <div class="title-mutopedia">
     <span class="text-title">Perfil de Mutante</span>
     <img class="mutopedia-title-bg" src="../IMG/mutopedia/title_bg.png">
   </div>
-
   <!-- PERFIL -->
   <div id="mutopedia">
     <div id="profil">
@@ -152,12 +167,10 @@
         <img class="filter-bg" src="../IMG/mutopedia/orb_tab.png">
         <span class="text text-filter">Habilidades</span>
       </div>
-
       <div class="orb-filter filter-special is-hidden" role="button" tabindex="0" aria-pressed="true">
         <img class="filter-bg" src="../IMG/mutopedia/orb_special_tab_select.png">
         <span class="text text-filter">Especiales</span>
       </div>
-
       <div class="orb-scroll">
         <div class="orbs-container" id="orb-list"></div>
         <div class="bingosScroll-line is-hidden" aria-hidden="true"></div>
@@ -172,11 +185,10 @@
           tabindex="0"
         ></div>
       </div>
-
     </div>
   </div>
-
 </div>
+
 	<script src="../JS/mutantAnimation.js?v=2"></script>
 	<script src="../JS/mutopedia.js?v=2"></script>
 </body>

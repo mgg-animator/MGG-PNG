@@ -759,12 +759,46 @@ function buildGrid(data) {
   container.appendChild(lastCol);
 }
 
+const headerPages = {
+  bingo: { button: "header-btn-bingo", page: "page-bingo" },
+  mutopedia: { button: "header-btn-mutopedia", page: "page-mutopedia" },
+  stats: { button: "header-btn-stats", page: "page-stats" }
+};
+
+function activateHeaderPage(pageName) {
+  const activePage = headerPages[pageName];
+  if (!activePage) return;
+
+  Object.entries(headerPages).forEach(([name, page]) => {
+    const button = document.getElementById(page.button);
+    button?.querySelector(".header-btn-bg")?.setAttribute(
+      "src",
+      `../IMG/mutopedia/bar_${name === pageName ? "on" : "off"}.png`
+    );
+    document.getElementById(page.page)?.classList.toggle("is-hidden", name !== pageName);
+  });
+
+  const icon = document.querySelector(".header-icon-icon");
+  if (icon) icon.src = `../IMG/mutopedia/icon_${pageName}.png`;
+  if (pageName === "stats") initDescriptionScrollbar();
+}
+
+function initHeaderNavigation() {
+  Object.entries(headerPages).forEach(([pageName, page]) => {
+    document.getElementById(page.button)?.addEventListener("click", () => {
+      activateHeaderPage(pageName);
+    });
+  });
+  activateHeaderPage("bingo");
+}
+
 function selectMutant(selector) {
   if (selector.classList.contains("disabled")) return;
   removeGlowFromAll();
   addGlowToSelector(selector);
   const code = selector.dataset.code;
   if (!code) return;
+  activateHeaderPage("stats");
   const requestId = ++profileRequestId;
   currentMutant = code;
   selectedVariant = null;
@@ -772,8 +806,6 @@ function selectMutant(selector) {
   const variantType = selector.dataset.variantType || null;
   const variantValue = selector.dataset.variantValue ? parseInt(selector.dataset.variantValue) : null;
   loadProfile(code, skin, variantType, variantValue, requestId);
-  const pageHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
-  window.scrollTo({ top: pageHeight, behavior: "smooth" });
 }
 
 async function selectBingo(bingoUrl, force = false) {
@@ -1948,7 +1980,9 @@ function initDescriptionScrollbar() {
   const description = document.querySelector(".description");
   const track = wrapper?.querySelector(".historyScroll-line");
   const thumb = wrapper?.querySelector(".historytScroll-thumb");
-  if (!wrapper || !description || !track || !thumb) return;
+  if (!wrapper || !description || !track || !thumb || wrapper.dataset.initialized) return;
+  if (document.getElementById("page-stats")?.classList.contains("is-hidden")) return;
+  wrapper.dataset.initialized = "true";
   const descriptionStyle = getComputedStyle(description);
   const descriptionWidth = description.offsetWidth;
   const descriptionHeight = description.offsetHeight;
@@ -2044,6 +2078,7 @@ function removeGlowFromAll() {
 
 document.addEventListener("DOMContentLoaded", async () => {
   console.log("Inicializando...");
+  initHeaderNavigation();
   initProfileEmpty();
   initLevelEditor();
   initDescriptionScrollbar();
