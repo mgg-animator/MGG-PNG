@@ -37,10 +37,14 @@ body {
 
 #header {
   width: 100%;
-  height: 100%;
   justify-content: center;
   align-items: center;
   display: flex;
+  z-index: 9999;
+}
+
+#header.is-fixed {
+  position: fixed;
 }
 
 .header-bg {
@@ -142,6 +146,7 @@ body {
   display: inline-block;
   letter-spacing: -0.5px;
   color: #fff;
+  text-align: center;
   text-shadow:
     -1px 0 0 #000,
     1px 0px 0 #000,
@@ -182,7 +187,7 @@ body {
   flex-direction: column;
 }
 
-.selector {
+.b-selector {
   height: 120px;
   margin-top: 21.2px;
   margin-left: 9.6px;
@@ -190,13 +195,13 @@ body {
   cursor: pointer;
 }
 
-.selector:hover {
+.b-selector:hover {
   transform: scale(1.08);
 }
 
-.selector.disabled,
-.selector.disabled:hover,
-.selector.disabled .m-icon {
+.b-selector.disabled,
+.b-selector.disabled:hover,
+.b-selector.disabled .b-icon {
   cursor: default;
   pointer-events: none;
   transform: none;
@@ -206,7 +211,7 @@ body {
   margin-top: 7px;
   position: relative;
 }
-.g-background {
+.gene .g-background {
   height: 81px;
   left: 40px;
   position: relative;
@@ -235,11 +240,11 @@ body {
   top: 0px;
 }
 
-.m-background {
+.b-mutant-icon .b-background {
   height: 120px;
   position: absolute;
 }
-.m-icon {
+.b-mutant-icon .b-icon {
   height: 116.5px;
   position: relative;
   cursor: pointer;
@@ -247,28 +252,28 @@ body {
   left: 1.7px;
   transition: filter 0.2s, transform 0.2s;
 }
-.m-skin {
+.b-skin {
   height: 116.5px;
   position: absolute;
   margin-left: -165px;
   z-index: 99 ;
   pointer-events: none;
 }
-.m-gen1 {
+.b-gen1 {
   height: 57.7px;
   position: relative;
   top: -119.3px;
   left: 54.5px;
   pointer-events: none;
 }
-.m-gen2 {
+.b-gen2 {
   height: 57.7px;
   position: relative;
   top: -119.3px;
   left: 43px;
   pointer-events: none;
 }
-.m-selected {
+.b-selected {
   height: 140px;
   margin-left: -10px;
   margin-top: -10px;
@@ -586,6 +591,7 @@ body {
   top: -70px;
   font-size: 42px;
   z-index: 10;
+  white-space: pre-line;
 }
 
 .credits {
@@ -634,6 +640,7 @@ body {
   top: 80px;
   z-index: 11;
   display: block;
+  white-space: pre-line;
 }
 
 .profil-genes {
@@ -737,7 +744,6 @@ body {
   text-align: center;
   margin-top: 0px;
   line-height: 1;
-
 }
 
 .level-text[contenteditable="true"],
@@ -754,6 +760,7 @@ body {
   position: absolute;
   text-align: center;
   margin-top: 90px;
+  white-space: pre-line;
 }
 
 .attack {
@@ -810,6 +817,7 @@ body {
   z-index: 1;
   transform-origin: left center;
   font-size: 15px;
+  white-space: pre-line;
 }
 
 .attack-count-text {
@@ -938,6 +946,7 @@ body {
   font-size: 42px;
   height: 380px;
   overflow-y: auto;
+  white-space: pre-line;
 }
 
 .bingos-scroll {
@@ -1033,14 +1042,14 @@ body {
 }
 
 /* Fondo del botón */
-.b-background {
+.bingo-selector .b-background {
   height: 81px;
   top: 0;
   left: 0;
 }
 
 /* Icono central */
-.b-icon {
+.bingo-selector .b-icon {
   height: 60px;
   margin-top: -50%;
   margin-left: 50%;
@@ -1157,6 +1166,7 @@ body {
   text-align: center;
   z-index: 4;
   width: 135px;
+  white-space: pre-line;
 }
 
 .orb-equip {
@@ -1211,4 +1221,153 @@ body {
 }
 .historyScroll-thumb:active {
   cursor: grabbing;
+}
+
+.mutopedia-filter {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0px;
+  top: 200px;
+}
+
+.m-filter-button {
+  display: flex;
+  align-items: center;
+  justify-content: right;
+  width: max-content;
+  cursor: pointer;
+}
+
+.m-filter-bg {
+  zoom: 1.5;
+  transition: transform 0.2s ease;
+  transform-origin: left center;
+}
+
+.m-filter-gen {
+  position: absolute;
+  height: 115px;
+  margin-right: 30px;
+  margin-top: 15px;
+  pointer-events: none;
+  transition: transform 0.2s ease;
+}
+
+.m-filter-button:hover .m-filter-bg {
+  transform: scaleX(1.04);
+}
+
+.m-filter-button:hover .m-filter-gen {
+  transform: translateX(12px);
+}
+
+.m-filter-button[aria-pressed="true"]:hover .m-filter-bg,
+.m-filter-button[aria-pressed="true"]:hover .m-filter-gen {
+  transform: none;
+  cursor: default;
+}
+
+.m-filter-text {
+  position: absolute;
+  right: 280px;
+  margin-top: 10px;
+  font-family: 'Bahnschrift', sans-serif;
+  font-stretch: semi-condensed;
+  font-weight: 700;
+  font-size: 50px;
+  display: inline-block;
+  color: #000;
+  transform: translate(50%);
+  pointer-events: none;
+}
+
+.m-filter-button[aria-pressed="true"] .m-filter-text {
+  color: #fff;
+}
+
+.mutopedia-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 175px);
+  gap: 60px;
+  top: 50px;
+  left: 170px;
+}
+
+.m-selector {
+  transition: transform 0.2s ease;
+  cursor: pointer;
+}
+
+.m-selector:hover {
+  transform: scale(1.08);
+}
+
+.m-mutant-icon .m-background {
+  height: 175px;
+  position: absolute;
+}
+.m-mutant-icon .m-icon {
+  height: 171px;
+  position: relative;
+  cursor: pointer;
+  margin-top: 1.7px;
+  margin-left: 1.7px;
+  transition: filter 0.2s, transform 0.2s;
+}
+.m-hex {
+  height: 75px;
+  position: absolute;
+  margin-left: -205px;
+  margin-top: 50px;
+  z-index: 99 ;
+  pointer-events: none;
+}
+.m-gen1 {
+  height: 90px;
+  position: absolute;
+  margin-left: -100px;
+  pointer-events: none;
+}
+.m-gen2 {
+  height: 90px;
+  position: absolute;
+  margin-left: -40px;
+  pointer-events: none;
+}
+.m-name {
+  position: absolute;
+  pointer-events: none;
+  width: 171px;
+  height: 32px;
+  margin-left: 2px;
+  margin-top: -32px;
+  background-color: rgba(0, 0, 0, 0.75);
+
+  font-family: 'Bahnschrift', sans-serif;
+  font-size: 35px;
+  white-space: pre-line;
+  overflow: hidden;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  color: #fff;
+  text-align: left;
+  line-height: 1;
+}
+.m-number {
+  position: absolute;
+  pointer-events: none;
+  margin-left: -188px;
+  margin-top: 75px;
+
+  font-family: 'Bahnschrift', sans-serif;
+  font-size: 35px;
+  display: inline-block;
+  color: rgb(153, 255, 0);
+  text-align: center;
+  line-height: 1;
+  z-index: 99;
 }

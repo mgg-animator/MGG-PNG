@@ -19,6 +19,10 @@ let currentOrbSlotKind = null;
 let currentOrbFilter = "all";
 let gameDefsLoaded = false;
 let gameDefsDoc = null;
+let gameDefsLoadPromise = null;
+let gameDefsByCode = new Map();
+let currentMutopediaFilter = "";
+let gachaTagsLoaded = false;
 
 const basicOrbs = {
   attack: {
@@ -266,7 +270,172 @@ function getGenesFromCode(code) {
 }
 
 function getMutantName(code) {
-  return mutantNames[code] || `Specimen_${code}`;
+  const unpaddedCode = code.replace(/_(\d+)$/, (_, number) => `_${Number(number)}`);
+  return mutantNames[code] || mutantNames[unpaddedCode] || `Specimen_${code}`;
+}
+
+function getMutopediaCodes() {
+  const genes = ["a", "b", "c", "d", "e", "f"];
+  const geneCombinations = [];
+
+  genes.forEach(gene => {
+    geneCombinations.push(gene);
+    genes.forEach(secondGene => geneCombinations.push(`${gene}${secondGene}`));
+  });
+
+  const specimenNumbers = [
+    ...Array.from({ length: 16 }, (_, index) => String(index + 1).padStart(2, "0")),
+    "99"
+  ];
+  return geneCombinations.flatMap(combination =>
+    specimenNumbers.map(number => `${combination.toUpperCase()}_${number}`)
+  );
+}
+
+function createMutopediaSelector(code, iconUrl) {
+  const selector = document.createElement("a");
+  const name = getMutantName(code);
+  selector.className = "m-selector";
+  selector.dataset.code = code;
+  selector.setAttribute("aria-label", name);
+
+  const mutantIcon = document.createElement("div");
+  mutantIcon.className = "m-mutant-icon";
+
+  const background = document.createElement("img");
+  background.className = "m-background";
+  background.src = "https://s-ak.kobojo.com/mutants/assets/mobile/hud/mutopedia/slot_background_on.png";
+
+  const icon = document.createElement("img");
+  icon.className = "m-icon";
+  icon.src = iconUrl;
+  icon.alt = name;
+  icon.loading = "lazy";
+  icon.decoding = "async";
+
+  const hex = document.createElement("img");
+  hex.className = "m-hex";
+  hex.src = "../IMG/mutopedia/bg_number.png";
+  hex.alt = "";
+
+  const { gen1, gen2 } = getGenesFromCode(code);
+  const firstGene = document.createElement("img");
+  firstGene.className = "m-gen1";
+  firstGene.src = `../IMG/gene_${gen1}.png`;
+  firstGene.alt = "";
+
+  const secondGene = document.createElement("img");
+  secondGene.className = "m-gen2";
+  secondGene.src = `../IMG/gene_${gen2}.png`;
+  secondGene.alt = "";
+
+  const numberLabel = document.createElement("span");
+  numberLabel.className = "m-number";
+  numberLabel.textContent = gachaTagsLoaded
+    ? `${getMutopediaVariantCount(code)}/${getMutopediaVariantCount(code)}`
+    : "...";
+
+  const nameLabel = document.createElement("span");
+  nameLabel.className = "m-name";
+  nameLabel.textContent = name;
+
+  mutantIcon.append(background, icon, hex, firstGene, secondGene, numberLabel, nameLabel);
+  selector.appendChild(mutantIcon);
+  selector.addEventListener("click", event => {
+    event.preventDefault();
+    selectMutant(selector);
+  });
+  return selector;
+}
+
+async function generateMutopediaGrid() {
+  const grid = document.querySelector("#page-mutopedia .mutopedia-grid");
+  if (!grid) return;
+
+  await ensureGameDefinitionsLoaded();
+  const orderedCodes = getMutopediaCodes();
+  const sortOrder = new Map(orderedCodes.map((code, index) => [code, index]));
+  const codes = [];
+
+  gameDefsByCode.forEach((entity, code) => {
+    if (entity.getAttribute("category")?.trim().toLowerCase() !== "specimen") return;
+    const order = sortOrder.get(code);
+    if (order === undefined) return;
+
+    const isNpc = [...entity.querySelectorAll("Tag")].some(tag =>
+      tag.getAttribute("key")?.trim().toUpperCase() === "PNJ" &&
+      tag.getAttribute("value")?.trim().toLowerCase() === "true"
+    );
+    if (!isNpc) codes.push({ code, order });
+  });
+
+  codes.sort((first, second) => first.order - second.order);
+  const selectors = document.createDocumentFragment();
+  codes.forEach(({ code }) => {
+    mutantExists[code] = true;
+    const typeTag = gameDefsByCode.get(code)?.querySelector('Tag[key="type"]');
+    mutantTypes[code] = (typeTag?.getAttribute("value") || "normal").toLowerCase();
+    const iconUrl = `https://s-ak.kobojo.com/mutants/assets/thumbnails/specimen_${code.toLowerCase()}.png`;
+    selectors.appendChild(createMutopediaSelector(code, iconUrl));
+  });
+  grid.replaceChildren(selectors);
+  applyMutopediaFilter(currentMutopediaFilter);
+  fitMutopediaNames();
+}
+
+function getMutopediaVariantCount(code) {
+  const basic = mutantBasicStatus[code] !== false;
+  const type = mutantTypes[code] || "normal";
+  let count = basic ? 1 : 0;
+
+  if (basic && type === "zodiac") {
+    count += 1;
+  } else if (basic && ["normal", "pvp", "legend", "heroic", "recipe"].includes(type)) {
+    count += 4;
+  }
+
+  const base = code.replace(/_\d+$/, "");
+  const skins = new Set([
+    ...(mutantSkinsMap[code] || []),
+    ...(mutantSkinsMap[base] || [])
+  ]);
+  return count + skins.size;
+}
+
+function updateMutopediaVariantCounts() {
+  document.querySelectorAll("#page-mutopedia .m-selector").forEach(selector => {
+    const code = selector.dataset.code;
+    const count = getMutopediaVariantCount(code);
+    const number = selector.querySelector(".m-number");
+    if (number) number.textContent = `${count}/${count}`;
+  });
+}
+
+function applyMutopediaFilter(filterCode) {
+  currentMutopediaFilter = filterCode;
+  document.querySelectorAll("#page-mutopedia .m-selector").forEach(selector => {
+    const geneCode = selector.dataset.code.split("_")[0];
+    selector.classList.toggle("is-hidden", Boolean(filterCode) && !geneCode.startsWith(filterCode));
+  });
+
+  document.querySelectorAll("#page-mutopedia .m-filter-button").forEach(button => {
+    const isActive = (button.dataset.code || "") === filterCode;
+    const background = button.querySelector(".m-filter-bg");
+    if (background) {
+      background.src = `../IMG/mutopedia/gene_button${isActive ? "_selected" : ""}.png`;
+    }
+    button.setAttribute("aria-pressed", String(isActive));
+  });
+}
+
+function initMutopediaFilters() {
+  document.querySelectorAll("#page-mutopedia .m-filter-button").forEach(button => {
+    button.addEventListener("click", event => {
+      event.preventDefault();
+      applyMutopediaFilter(button.dataset.code || "");
+    });
+  });
+  applyMutopediaFilter("");
 }
 
 function formatRewardAmount(amount) {
@@ -297,7 +466,7 @@ async function preloadAllMutants() {
     const separator = line.indexOf(";");
     if (separator < 0) return;
     const cleanKey = line.slice(0, separator).trim().toLowerCase();
-    const value = line.slice(separator + 1).trim();
+    const value = line.slice(separator + 1).trim().replace(/\\n/g, "\n");
     if (!cleanKey || !value) return;
     localisation[cleanKey] = value;
     if (!/^specimen_[a-z]{1,2}_\d{1,2}$/i.test(cleanKey)) return;
@@ -310,19 +479,9 @@ async function preloadAllMutants() {
 
 async function loadGameDefinitions(codes) {
   if (!codes.length) return;
-  if (!gameDefsLoaded) {
-    const res = await fetch("https://s-beta.kobojo.com/mutants/gameconfig/gamedefinitions.xml");
-    if (!res.ok) throw new Error(`No se pudieron cargar las definiciones: HTTP ${res.status}`);
-    const text = await res.text();
-    gameDefsDoc = new DOMParser().parseFromString(text, "text/xml");
-    if (gameDefsDoc.querySelector("parsererror")) {
-      throw new Error("No se pudieron interpretar las definiciones de juego.");
-    }
-    gameDefsLoaded = true;
-  }
+  await ensureGameDefinitionsLoaded();
   codes.forEach(code => {
-    const entity = [...gameDefsDoc.querySelectorAll("EntityDescriptor")]
-      .find(item => item.getAttribute("id") === `Specimen_${code}`);
+    const entity = gameDefsByCode.get(code);
     if (!entity) {
       mutantExists[code] = false;
       mutantTypes[code] = "normal";
@@ -369,6 +528,36 @@ async function loadGameDefinitions(codes) {
     };
     mutantTypes[code] = (tags.type || "normal").toLowerCase();
   });
+}
+
+async function ensureGameDefinitionsLoaded() {
+  if (gameDefsLoaded) return;
+  if (!gameDefsLoadPromise) {
+    gameDefsLoadPromise = (async () => {
+      const res = await fetch("https://s-beta.kobojo.com/mutants/gameconfig/gamedefinitions.xml");
+      if (!res.ok) throw new Error(`No se pudieron cargar las definiciones: HTTP ${res.status}`);
+      const text = await res.text();
+      gameDefsDoc = new DOMParser().parseFromString(text, "text/xml");
+      if (gameDefsDoc.querySelector("parsererror")) {
+        throw new Error("No se pudieron interpretar las definiciones de juego.");
+      }
+      gameDefsByCode = new Map();
+      gameDefsDoc.querySelectorAll("EntityDescriptor").forEach(entity => {
+        const id = entity.getAttribute("id") || "";
+        const match = id.match(/^Specimen_([a-z]{1,2})_(\d{1,2})$/i);
+        if (!match) return;
+
+        const number = String(Number(match[2])).padStart(2, "0");
+        const code = `${match[1].toUpperCase()}_${number}`;
+        gameDefsByCode.set(code, entity);
+      });
+      gameDefsLoaded = true;
+    })().catch(error => {
+      gameDefsLoadPromise = null;
+      throw error;
+    });
+  }
+  await gameDefsLoadPromise;
 }
 
 function parseGameAttack(value = "") {
@@ -541,6 +730,8 @@ async function loadGachaTags() {
     const skinsList = item.skins.split(',').map(s => s.trim());
     mutantSpecialSkinsOrder[code] = skinsList;
   });
+  gachaTagsLoaded = true;
+  updateMutopediaVariantCounts();
   console.log("Skins cargadas por código:", mutantSkinsMap);
   console.log("Basic status:", mutantBasicStatus);
 }
@@ -653,7 +844,7 @@ function buildGrid(data) {
       const { specimenId, skin, variantType, variantValue } = cell;
       const code = specimenId.toUpperCase();
       const selector = document.createElement("a");
-      selector.className = "selector";
+      selector.className = "b-selector";
       selector.classList.add("disabled");
       selector.dataset.code = code;
       if (skin) selector.dataset.skin = skin;
@@ -674,23 +865,23 @@ function buildGrid(data) {
       let skinImgHTML = '';
       if (skin) {
         const skinUrl = getSkinImageUrl(skin);
-        skinImgHTML = `<img class="m-skin" src="${skinUrl}" onerror="this.classList.add('is-hidden')">`;
+        skinImgHTML = `<img class="b-skin" src="${skinUrl}" onerror="this.classList.add('is-hidden')">`;
       } else if (variantType === 'base') {
         const starNames = ['bronze', 'silver', 'gold', 'platinum'];
         const starName = starNames[variantValue - 1];
         if (starName) {
           const starUrl = getSkinImageUrl(starName);
-          skinImgHTML = `<img class="m-skin" src="${starUrl}" onerror="this.classList.add('is-hidden')">`;
+          skinImgHTML = `<img class="b-skin" src="${starUrl}" onerror="this.classList.add('is-hidden')">`;
         }
       }
       const { gen1, gen2 } = getGenesFromCode(code);
       selector.innerHTML = `
-        <div class="mutant-icon">
-          <img class="m-background" src="https://s-ak.kobojo.com/mutants/assets/mobile/hud/mutopedia/slot_background_on.png">
-          <img class="m-icon" src="https://s-ak.kobojo.com/mutants/assets/thumbnails/specimen_default.png" onerror="this.src='https://s-ak.kobojo.com/mutants/assets/thumbnails/specimen_default.png'">
+        <div class="b-mutant-icon">
+          <img class="b-background" src="https://s-ak.kobojo.com/mutants/assets/mobile/hud/mutopedia/slot_background_on.png">
+          <img class="b-icon" src="https://s-ak.kobojo.com/mutants/assets/thumbnails/specimen_default.png" onerror="this.src='https://s-ak.kobojo.com/mutants/assets/thumbnails/specimen_default.png'">
           ${skinImgHTML}
-          <img class="m-gen1" src="../IMG/gene_${gen1}.png">
-          <img class="m-gen2" src="../IMG/gene_${gen2}.png">
+          <img class="b-gen1" src="../IMG/gene_${gen1}.png">
+          <img class="b-gen2" src="../IMG/gene_${gen2}.png">
         </div>
       `;
       checkImage(thumbUrl).then(imageExists => {
@@ -698,7 +889,7 @@ function buildGrid(data) {
           selector.classList.add("disabled");
           selector.title = "Mutante no disponible";
         } else {
-          const thumbnail = selector.querySelector(".m-icon");
+          const thumbnail = selector.querySelector(".b-icon");
           if (thumbnail) thumbnail.src = thumbUrl;
           selector.classList.remove("disabled");
           selector.removeAttribute("title");
@@ -765,9 +956,47 @@ const headerPages = {
   stats: { button: "header-btn-stats", page: "page-stats" }
 };
 
+function fitMutopediaNames() {
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d");
+  if (!context) return;
+
+  document.querySelectorAll("#page-mutopedia .m-name").forEach(name => {
+    const lines = name.textContent.trim().split("\n");
+    let minimum = 1;
+    let maximum = Math.min(35, Math.floor(32 / lines.length));
+    let bestFit = minimum;
+
+    while (minimum <= maximum) {
+      const fontSize = Math.floor((minimum + maximum) / 2);
+      context.font = `${fontSize}px Bahnschrift`;
+      const widestLine = Math.max(...lines.map(line => context.measureText(line).width));
+      if (widestLine <= 159) {
+        bestFit = fontSize;
+        minimum = fontSize + 1;
+      } else {
+        maximum = fontSize - 1;
+      }
+    }
+
+    name.style.fontSize = `${bestFit}px`;
+  });
+}
+
 function activateHeaderPage(pageName) {
   const activePage = headerPages[pageName];
   if (!activePage) return;
+
+  const header = document.getElementById("header");
+  const mutopediaPage = document.getElementById("page-mutopedia");
+  const fixHeader = pageName === "mutopedia";
+  if (header) {
+    const headerHeight = header.offsetHeight;
+    header.classList.toggle("is-fixed", fixHeader);
+    if (mutopediaPage) {
+      mutopediaPage.style.paddingTop = fixHeader ? `${headerHeight}px` : "";
+    }
+  }
 
   Object.entries(headerPages).forEach(([name, page]) => {
     const button = document.getElementById(page.button);
@@ -781,6 +1010,10 @@ function activateHeaderPage(pageName) {
   const icon = document.querySelector(".header-icon-icon");
   if (icon) icon.src = `../IMG/mutopedia/icon_${pageName}.png`;
   if (pageName === "stats") initDescriptionScrollbar();
+  if (pageName === "mutopedia") {
+    requestAnimationFrame(fitMutopediaNames);
+    if (document.fonts?.ready) document.fonts.ready.then(fitMutopediaNames);
+  }
 }
 
 function initHeaderNavigation() {
@@ -789,6 +1022,7 @@ function initHeaderNavigation() {
       activateHeaderPage(pageName);
     });
   });
+  window.addEventListener("resize", fitMutopediaNames);
   activateHeaderPage("bingo");
 }
 
@@ -897,7 +1131,7 @@ async function selectBingo(bingoUrl, force = false) {
   await loadGameDefinitions(codes);
   buildGrid(currentBingoData);
   if (currentMutant) {
-    const selector = document.querySelector(`#bingo .selector[data-code="${currentMutant}"]`);
+    const selector = document.querySelector(`#bingo .b-selector[data-code="${currentMutant}"]`);
     if (selector) {
       removeGlowFromAll();
       addGlowToSelector(selector);
@@ -2056,12 +2290,12 @@ function initDescriptionScrollbar() {
 }
 
 function addGlowToSelector(selector) {
-  const existing = selector.querySelector('.m-selected');
+  const existing = selector.querySelector('.b-selected');
   if (existing) existing.remove();
   const glowImg = document.createElement('img');
-  glowImg.className = 'm-selected';
+  glowImg.className = 'b-selected';
   glowImg.src = '../IMG/mutopedia/glow.png';
-  const iconDiv = selector.querySelector('.mutant-icon');
+  const iconDiv = selector.querySelector('.b-mutant-icon');
   if (iconDiv) {
     const firstChild = iconDiv.firstChild;
     if (firstChild) {
@@ -2073,18 +2307,20 @@ function addGlowToSelector(selector) {
 }
 
 function removeGlowFromAll() {
-  document.querySelectorAll('.selector .m-selected').forEach(img => img.remove());
+  document.querySelectorAll('.b-selector .b-selected').forEach(img => img.remove());
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
   console.log("Inicializando...");
   initHeaderNavigation();
+  initMutopediaFilters();
   initProfileEmpty();
   initLevelEditor();
   initDescriptionScrollbar();
   initOrbsMenu();
   initOrbScrollbar();
-  await preloadAllMutants();
+  await Promise.all([preloadAllMutants(), ensureGameDefinitionsLoaded()]);
+  generateMutopediaGrid();
   await loadGachaTags();
   renderBingoButtons();
   initBingoScrollbar();
